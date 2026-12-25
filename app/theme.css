@@ -1,0 +1,36 @@
+/* B2OF's colours, taken from the logo. */
+:root {
+  --ink: #333333;
+  --text: #1b1f22;
+  --ink-soft: #55606a;
+  --paper: #ffffff;
+  --line: #e2e8ed;
+  --green: #3cb54a;
+  --blue: #3da9ef;
+  --green-tint: #e5f6e7;
+  --blue-tint: #e3f3fd;
+  --bad: #b3261e;
+  --focus: #f5b301;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--text); font-family: var(--font), system-ui, sans-serif; line-height: 1.45; }
+h1, h2, p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.4; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+.icon { flex: none; vertical-align: -0.2em; }
+
+/* Motion shared with b2of.com: slide in, popup fade, bounce. */
+@keyframes slide-in { from { opacity: 0; translate: 0 16px; } }
+@keyframes popup-fade { from { opacity: 0; scale: 0.9; } }
+@keyframes popup-bounce { 50% { translate: 0 -10px; scale: 1.03; } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+.buddy { flex: none; animation: popup-bounce 2s ease-in-out infinite; }
+.buddy-eyes { animation: blink 4s infinite; transform-origin: 50px 46px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

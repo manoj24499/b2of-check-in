@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Staff who sign in to /admin.
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+// A venue tablet. It is paired once with a short code and then holds a long token.
+model Tablet {
+  id               String    @id @default(cuid())
+  name             String
+  pairingCodeHash  String?
+  pairingExpiresAt DateTime?
+  tokenHash        String?   @unique
+  lastUsedAt       DateTime?
+  createdAt        DateTime  @default(now())
+}
+
+// An adult allowed to drop off and pick up. Codes only ever go to `mobile` as saved here.
+model Parent {
+  id        String   @id @default(cuid())
+  name      String
+  mobile    String   @unique // digits only
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  children ParentChild[]
+  otps     Otp[]
+
+  @@index([name])
+}
+
+model Child {
+  id        String   @id @default(cuid())
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  parents ParentChild[]
+  visits  Visit[]
+
+  @@index([name])
+}
+
+model ParentChild {
+  parentId String
+  childId  String
+  parent   Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  child    Child  @relation(fields: [childId], references: [id], onDelete: Cascade)
+
+  @@id([parentId, childId])
+  @@index([childId])
+}
+
+// One stay at the venue. `checkInBy` / `checkOutBy` keep the adult's name as it was then.
+// The migration also allows only one open visit per child per day.
+model Visit {
+  id         String    @id @default(cuid())
+  childId    String
+  child      Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  date       DateTime  @db.Date
+  checkInAt  DateTime  @default(now())
+  checkInBy  String
+  checkOutAt DateTime?
+  checkOutBy String?
+
+  @@index([date])
+  @@index([childId, date])
+}
+
+model Otp {
+  id        String    @id @default(cuid())
+  parentId  String
+  parent    Parent    @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  codeHash  String
+  action    String // CHECK_IN | CHECK_OUT
+  childIds  String[]
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([parentId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
