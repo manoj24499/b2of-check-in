@@ -40,7 +40,7 @@ export default async function FamiliesPage() {
               {parents.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    {p.name} <RemoveButton url="/api/admin/families" body={{ kind: "parent", id: p.id }} confirm={`Remove ${p.name}? Past attendance is kept.`} />
+                    {p.name} <RemoveButton url="/api/admin/families" body={{ kind: "parent", id: p.id }} confirm={`Remove ${p.name}, and any child who has no other parent saved? Past attendance is kept.`} />
                   </td>
                   <td>{p.mobile}</td>
                   <td>

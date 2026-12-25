@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { currentAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { IMPORT_ROW_LIMIT, importFamilies } from "@/lib/families";
+import { IMPORT_ROW_LIMIT, importFamilies, removeParent } from "@/lib/families";
 import { body, fail, ok } from "@/lib/http";
 import { parseTable } from "@/lib/text";
 
@@ -25,7 +25,7 @@ export async function DELETE(req: Request) {
   const input = await body(req, z.object({ kind: z.enum(["parent", "child"]), id: z.string().min(1).max(40) }));
   if (!input) return fail("Invalid request.", 400);
   const change = { where: { id: input.id }, data: { active: false } };
-  if (input.kind === "parent") await db.parent.updateMany(change);
+  if (input.kind === "parent") await removeParent(input.id);
   else await db.child.updateMany(change);
   return ok();
 }

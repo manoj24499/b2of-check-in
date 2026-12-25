@@ -55,3 +55,17 @@ export async function importFamilies(rows: string[][]) {
   }
   return { added, skipped, errors };
 }
+
+/**
+ * Switches a parent off, along with any child who is then left with no parent. A child shared with another
+ * parent stays. Records are kept, so past visits stay in the history.
+ */
+export async function removeParent(id: string) {
+  await db.$transaction([
+    db.parent.updateMany({ where: { id }, data: { active: false } }),
+    db.child.updateMany({
+      where: { parents: { some: { parentId: id }, none: { parent: { active: true } } } },
+      data: { active: false },
+    }),
+  ]);
+}
