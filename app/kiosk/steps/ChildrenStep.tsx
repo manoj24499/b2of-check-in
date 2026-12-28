@@ -17,7 +17,7 @@ export default function ChildrenStep({ action, items, selected, onToggle, onCont
   const arriving = action === "CHECK_IN";
   return (
     <>
-      <ul className="k-cards">
+      <ul className="k-cards is-row">
         {items.map((c, i) => {
           const eligible = c.present !== arriving;
           const on = selected.includes(c.id);
