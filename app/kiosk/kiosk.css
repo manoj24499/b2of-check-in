@@ -12,7 +12,7 @@
 
 .k-eyebrow { display: flex; align-items: center; gap: 14px; font-family: var(--mono), monospace; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange-deep); }
 .k-eyebrow::before { content: ""; width: 38px; height: 1.5px; background: var(--orange); }
-.k-lead { margin-top: 18px; font-size: 17px; line-height: 1.55; color: var(--text-soft); }
+.k-lead { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--text-soft); }
 
 .k-btn { display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-weight: 500; transition: translate 0.2s, box-shadow 0.2s, border-color 0.2s; }
 .k-btn:hover:not(:disabled) { translate: 0 -1px; border-color: var(--orange); }
@@ -24,16 +24,16 @@
 
 /* Home */
 .k-home { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(0, 440px); gap: 32px; align-items: center; padding: clamp(16px, 7vh, 56px) clamp(16px, 4vw, 40px) 48px; }
-.k-home h1 { margin-top: 28px; font-size: clamp(46px, min(7.8vw, 11vh), 80px); }
+.k-home h1 { margin-top: 22px; font-size: clamp(36px, min(5.6vw, 8vh), 60px); }
 .k-faded { color: #aaa9a7; }
 .k-mark { color: var(--orange); border-bottom: 7px solid rgba(240, 100, 0, 0.25); }
-.k-home .k-lead { margin-top: 30px; font-size: 19px; max-width: 400px; }
+.k-home .k-lead { margin-top: 24px; font-size: 16px; max-width: 360px; }
 .k-choices { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
 .k-choice { height: clamp(150px, 30vh, 230px); flex-direction: column; align-items: flex-start; justify-content: space-between; border-radius: 22px; padding: clamp(18px, 3.6vh, 28px); text-align: left; }
 .k-choice > .icon { color: var(--orange); }
 .k-choice-foot { display: flex; width: 100%; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.k-choice .d { display: block; font-size: clamp(32px, 6vh, 44px); }
-.k-choice small { display: block; margin-top: 8px; font-size: 15px; font-weight: 400; color: var(--muted); }
+.k-choice .d { display: block; font-size: clamp(26px, 4.4vh, 34px); }
+.k-choice small { display: block; margin-top: 8px; font-size: 14px; font-weight: 400; color: var(--muted); }
 .k-choice .k-chip { width: 58px; height: 58px; font-size: 20px; background: var(--ink); }
 .k-choice.is-dark { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 14px 28px -14px rgba(17, 18, 20, 0.55); }
 .k-choice.is-dark small { color: rgba(255, 255, 255, 0.65); }
@@ -42,7 +42,7 @@
 /* The four steps: what is asked on the left, what to tap on the right. */
 .k-flow { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 370px) 1fr; }
 .k-panel { display: flex; flex-direction: column; min-height: 0; padding: clamp(16px, 6vh, 48px) 32px clamp(16px, 5vh, 40px) clamp(16px, 4vw, 40px); border-right: 1px solid rgba(17, 18, 20, 0.07); }
-.k-panel h1 { margin-top: 22px; font-size: clamp(34px, 6.8vh, 52px); }
+.k-panel h1 { margin-top: 18px; font-size: clamp(28px, 5vh, 40px); }
 .k-scene { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .k-scene svg { width: 280px; max-width: 100%; height: 220px; max-height: 100%; }
 .k-progress { flex: none; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
@@ -108,7 +108,7 @@ div.k-field .icon { color: #8a8e99; }
 /* Done */
 .k-done { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px 16px; text-align: center; }
 .k-seal { flex: none; width: 104px; height: 104px; display: grid; place-items: center; border-radius: 999px; background: var(--orange); color: #fff; box-shadow: 0 0 0 16px rgba(240, 100, 0, 0.12), 0 0 0 34px rgba(240, 100, 0, 0.06); }
-.k-done h1 { margin-top: 18px; font-size: clamp(46px, 10vh, 76px); }
+.k-done h1 { margin-top: 18px; font-size: clamp(38px, 7.5vh, 58px); }
 .k-done h1 span { color: var(--orange); }
 .k-wish { margin-top: -6px; font-size: 20px; color: var(--text-soft); }
 .k-card { width: min(520px, 100%); display: flex; align-items: center; gap: 16px; padding: 22px 26px; border-radius: 18px; background: var(--ink); color: #fff; text-align: left; }
@@ -160,24 +160,24 @@ div.k-field .icon { color: #8a8e99; }
   .k-header .lockup img { height: 40px; }
   .k-header .k-btn.is-small { height: 52px; padding: 0 22px; font-size: 16px; }
   .k-paired { display: flex; }
-  .k-eyebrow { font-size: 15px; }
+  .k-eyebrow { font-size: 12px; }
 
   .k-home { grid-template-rows: auto auto; align-content: space-evenly; justify-items: center; padding: 24px 6vw 17vh; text-align: center; }
   .k-home .k-eyebrow { justify-content: center; }
-  .k-home h1 { font-size: clamp(56px, min(11vw, 7.6vh), 104px); }
-  .k-home .k-lead { max-width: 30em; margin-inline: auto; font-size: clamp(19px, 2vh, 25px); }
+  .k-home h1 { font-size: clamp(42px, min(7.4vw, 5.4vh), 70px); }
+  .k-home .k-lead { max-width: 30em; margin-inline: auto; font-size: clamp(16px, 1.5vh, 19px); }
   .k-choices { width: 100%; max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; }
   .k-choice { height: auto; min-height: clamp(240px, 24vh, 320px); padding: 30px; }
   .k-choice > .icon { width: 44px; height: 44px; }
-  .k-choice .d { font-size: clamp(34px, 5.4vw, 46px); white-space: nowrap; }
-  .k-choice small { font-size: 17px; }
+  .k-choice .d { font-size: clamp(28px, 4vw, 36px); white-space: nowrap; }
+  .k-choice small { font-size: 14px; }
   .k-choice .k-choice-foot { flex-direction: column; align-items: flex-start; gap: 18px; }
   .k-choice .k-chip { align-self: flex-end; width: 62px; height: 62px; }
 
   .k-flow { grid-template-rows: auto 1fr; }
   .k-panel { align-items: center; padding: 3vh 6vw 0; text-align: center; }
-  .k-panel h1 { margin-top: 12px; max-width: 12em; font-size: clamp(44px, 5vh, 68px); }
-  .k-panel .k-lead { margin-top: 12px; font-size: clamp(18px, 1.8vh, 22px); }
+  .k-panel h1 { margin-top: 12px; max-width: 12em; font-size: clamp(32px, 3.4vh, 46px); }
+  .k-panel .k-lead { margin-top: 12px; font-size: clamp(15px, 1.4vh, 18px); }
   .k-scene { display: flex; flex: none; width: 100%; height: 19vh; margin-top: 1vh; }
   .k-scene svg { width: 100%; height: 100%; }
   .k-progress { width: min(360px, 100%); margin-top: 1.5vh; }
@@ -186,24 +186,24 @@ div.k-field .icon { color: #8a8e99; }
   .k-body { width: 100%; max-width: 780px; margin: 0 auto; padding: 2.5vh 6vw 3vh; gap: 16px; }
   .k-body > .k-cards:first-child, .k-body > .k-error + .k-cards, .k-body > .k-number { margin-top: auto; }
   .k-field { min-height: 84px; padding: 0 24px; }
-  .k-field input { font-size: 28px; }
-  .k-main { min-height: 84px; font-size: 24px; border-radius: 18px; }
+  .k-field input { font-size: 22px; }
+  .k-main { min-height: 76px; font-size: 20px; border-radius: 18px; }
   .k-main .k-chip { width: 58px; height: 58px; }
-  .k-hint, .k-note, .k-error { font-size: 18px; }
+  .k-hint, .k-note, .k-error { font-size: 15px; }
 
   .k-cards { gap: 22px; }
   .k-cards li { flex-basis: 250px; max-width: 320px; }
   .k-pick { gap: 14px; padding-bottom: 20px; border-radius: 28px; }
   .k-pick-art, .k-cards:has(li:nth-child(3)) .k-pick-art { height: clamp(130px, 15vh, 220px); }
-  .k-pick-name { font-size: 28px; }
-  .k-pick-tag { padding: 8px 18px; font-size: 17px; }
+  .k-pick-name { font-size: 22px; }
+  .k-pick-tag { padding: 6px 14px; font-size: 14px; }
   .k-pick-mark { top: 14px; right: 14px; width: 44px; height: 44px; }
 
   .k-number { flex: none; width: 100%; max-width: 620px; align-self: center; margin-bottom: auto; }
-  .k-code span { height: 8vh; font-size: 44px; }
+  .k-code span { height: 8vh; font-size: 34px; }
   .k-pad { gap: 12px; }
-  .k-pad button { min-height: 7vh; font-size: 34px; }
-  .k-pad button.is-word { font-size: 20px; }
+  .k-pad button { min-height: 7vh; font-size: 28px; }
+  .k-pad button.is-word { font-size: 17px; }
   .k-number .k-main { margin-top: 8px; }
   /* The number pad needs the height, so the drawing shrinks here. */
   .k-flow:has(.k-number) .k-scene { height: 11vh; }
@@ -217,8 +217,8 @@ div.k-field .icon { color: #8a8e99; }
   .k-cards { gap: 20px; }
   .k-cards li { flex-basis: 220px; max-width: 290px; }
   .k-pick-art { height: clamp(140px, 24vh, 230px); }
-  .k-pick-name { font-size: 25px; }
-  .k-pick-tag { font-size: 15px; }
+  .k-pick-name { font-size: 21px; }
+  .k-pick-tag { font-size: 14px; }
 }
 
 /* A phone on its side is too short for one screen; let it scroll. */
@@ -226,6 +226,12 @@ div.k-field .icon { color: #8a8e99; }
   .k-screen { height: auto; min-height: 100dvh; }
   .k-body { overflow: visible; }
   .k-scene { display: none; }
+}
+
+/* The home screen's balloon floats clear of the header and the headline. */
+.k-sky .balloon { transform: translate(-40px, 60px); }
+@media (orientation: portrait) {
+  .k-sky .balloon { transform: translate(-395px, 90px); }
 }
 
 /* The drawings' own movement. */
