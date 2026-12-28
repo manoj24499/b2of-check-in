@@ -47,6 +47,8 @@ export const BALLOON =
 /* ---------- town ---------- */
 
 const GROUND_Y = 716;
+/** The middle of the school door. */
+export const DOOR_X = 512;
 
 /** A row-by-column block of windows. */
 const windows = (x: number, y: number, cols: number, rows: number, gapX: number, gapY: number, w = 12, h = 13) =>
@@ -102,7 +104,8 @@ const school = (x: number) => {
     `<image href="/b2of-logo.png" x="${mid - 52}" y="${GROUND_Y - 73}" width="104" height="28" preserveAspectRatio="xMidYMid meet"/>` +
     windows(x + 12, GROUND_Y - 34, 2, 1, 24, 0, 16, 18) +
     windows(x + w - 52, GROUND_Y - 34, 2, 1, 24, 0, 16, 18) +
-    `<path d="M${mid - 17} ${GROUND_Y}v-26a17 13 0 0134 0v26z" fill="#c05000"/><path d="M${mid} ${GROUND_Y - 39}v39" stroke="#fff4e0" stroke-width="1.5"/>`
+    `<path d="M${mid - 17} ${GROUND_Y}v-28a17 13 0 0134 0v28z" fill="#3d2314" stroke="#c05000" stroke-width="2"/>` +
+    `<path d="M${mid - 17} ${GROUND_Y}v-32l7 4v30zM${mid + 17} ${GROUND_Y}v-32l-7 4v30z" fill="#c05000"/>`
   );
 };
 
@@ -114,12 +117,126 @@ const busStop = (x: number) =>
   `<path d="M${x} ${GROUND_Y + 8}v-44" stroke="#495057" stroke-width="3"/><rect x="${x - 13}" y="${GROUND_Y - 48}" width="26" height="15" rx="3" fill="#1971c2"/>` +
   `<text x="${x}" y="${GROUND_Y - 37}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">BUS</text>`;
 
+/* ---------- students ---------- */
+
+type Hair = "short" | "spiky" | "ponytail" | "bun" | "curly" | "braids" | "cap";
+
+type Look = {
+  skin: string;
+  hair: string;
+  style: Hair;
+  top: string;
+  bottom: string;
+  wear: "shorts" | "trousers" | "skirt" | "dress";
+  shoes: string;
+  /** Height, where 1 is average. */
+  size: number;
+  bag?: string;
+  glasses?: boolean;
+  stripes?: string;
+  /** Something carried in the front hand. */
+  holds?: "balloon" | "lunchbox" | "ball";
+};
+
+/** A leg or an arm that swings from its top end; `side` decides which half of the step it is in. */
+const limb = (x: number, y: number, side: "a" | "b", kind: "leg" | "arm", look: Look, extra = "") => {
+  const covered = kind === "leg" && look.wear === "trousers";
+  const cloth = kind === "leg" ? look.bottom : look.top;
+  return (
+    `<g transform="translate(${x} ${y})"><g class="${kind} ${side}">` +
+    (kind === "leg"
+      ? `<path d="M0 0v7" stroke="${look.wear === "dress" || look.wear === "skirt" ? look.skin : cloth}" stroke-width="3.6" stroke-linecap="round"/><path d="M0 7v5" stroke="${covered ? cloth : look.skin}" stroke-width="${covered ? 3.4 : 2.6}"/><path d="M-1 12.500h4" stroke="${look.shoes}" stroke-width="3" stroke-linecap="round"/>`
+      : `<path d="M0 0v5" stroke="${cloth}" stroke-width="3" stroke-linecap="round"/><path d="M0 5v5" stroke="${look.skin}" stroke-width="2.3" stroke-linecap="round"/>`) +
+    extra +
+    `</g></g>`
+  );
+};
+
+const hairdo = ({ hair, style }: Look) => {
+  const top = `<path d="M-5.4-32q-1-8 6-7.500 6 .2 5.600 5.500-3-3-7.500-2.500l-1.500 5z" fill="${hair}"/>`;
+  switch (style) {
+    case "spiky":
+      return `<path d="M-5.6-33l1-6 2 2 2-5 2.500 4 3-3.500.5 4 2.500-.5-1.500 5q-5-4-11 1z" fill="${hair}"/>`;
+    case "ponytail":
+      return top + `<path d="M-4.500-36q-8 0-6 11 1-6 6-7z" fill="${hair}"/><circle cx="-5" cy="-36" r="1.6" fill="#f06595"/>`;
+    case "bun":
+      return top + `<circle cx="-2.500" cy="-40.500" r="3.2" fill="${hair}"/>`;
+    case "curly":
+      return [[-5, -34], [-4, -37.5], [-1, -39.5], [2.5, -39.5], [5, -37], [-5.5, -30.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${hair}"/>`).join("");
+    case "braids":
+      return top + `<path d="M-4.500-34q-4 5-2 12M-2-31q-2 4-.5 8" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-dasharray="3 .8"/>`;
+    case "cap":
+      return `<path d="M-5.6-31v-3l2.500 1z" fill="${hair}"/><path d="M-5.6-34q0-6 6-6t6 5.500h-12z" fill="#e8590c"/><path d="M5-35h6q1 2-1 2h-6z" fill="#c92a2a"/>`;
+    default:
+      return top;
+  }
+};
+
+/** A child drawn facing right with the shoes at y = 0. */
+const child = (look: Look) => {
+  const { skin, top, bottom, wear, bag, glasses, stripes, holds } = look;
+  const carried =
+    holds === "lunchbox"
+      ? `<rect x="-3" y="10" width="7" height="6" rx="1.5" fill="#12b886"/><path d="M-1 10q1.500-2.500 3 0" stroke="#087f5b" stroke-width="1" fill="none"/>`
+      : holds === "balloon"
+        ? `<path d="M0 10q9-14 6-30" stroke="#868e96" stroke-width=".6" fill="none"/><ellipse cx="6" cy="-26" rx="5.500" ry="7" fill="#f03e3e"/><ellipse cx="4" cy="-28.500" rx="1.4" ry="2.2" fill="#fff" opacity=".5"/>`
+        : holds === "ball"
+          ? `<circle cx="1" cy="13" r="3.8" fill="#ff922b" stroke="#a84300" stroke-width=".7"/><path d="M-2.800 13h7.600M1 9.200v7.600" stroke="#a84300" stroke-width=".6"/>`
+          : "";
+  return (
+    `<ellipse cy=".8" rx="8" ry="1.6" fill="#000" opacity=".22"/>` +
+    limb(-1, -14, "b", "leg", look) +
+    limb(1, -24, "b", "arm", look) +
+    (bag ? `<rect x="-10" y="-26" width="7" height="12" rx="3" fill="${bag}"/><rect x="-10" y="-20" width="5" height="5" rx="1.5" fill="#000" opacity=".18"/>` : "") +
+    `<path d="M-4-26q0-2 4-2t4 2l1 12h-10z" fill="${top}"/>` +
+    (stripes ? `<path d="M-4.300-23h8.800M-4.600-19h9.400" stroke="${stripes}" stroke-width="1.6"/>` : "") +
+    (wear === "dress"
+      ? `<path d="M-5-18h10l3 9h-16z" fill="${top}"/>`
+      : wear === "skirt"
+        ? `<path d="M-5-17h10l2.500 7h-15z" fill="${bottom}"/>`
+        : `<rect x="-5" y="-16" width="10" height="4" rx="1" fill="${bottom}"/>`) +
+    (bag ? `<path d="M-3-27l5 11" stroke="${bag}" stroke-width="1.6"/>` : "") +
+    limb(1, -14, "a", "leg", look) +
+    limb(0, -24, "a", "arm", look, carried) +
+    `<circle cx=".5" cy="-33" r="5.600" fill="${skin}"/>` +
+    hairdo(look) +
+    `<circle cx="3" cy="-32.500" r=".9" fill="#212529"/><path d="M2-29.800q1.500 1 2.800-.3" stroke="#212529" stroke-width=".7" fill="none"/>` +
+    (glasses ? `<circle cx="3.200" cy="-32.500" r="2.3" fill="none" stroke="#212529" stroke-width=".7"/><path d="M.9-33l-4-.5" stroke="#212529" stroke-width=".7"/>` : "")
+  );
+};
+
+/**
+ * Children walk in from off the edge of the drawing to the school door. `offset` is how far through that walk a child
+ * begins, 0 to 1; `still` is where they stand without motion.
+ */
+const student = (side: "left" | "right", offset: number, still: number, look: Look) => {
+  const from = side === "left" ? -30 : 1054;
+  const y = GROUND_Y + 7;
+  return (
+    `<g class="student" data-from="${from}" data-offset="${offset}" data-y="${y}" transform="translate(${still} ${y})">` +
+    `<g transform="scale(${(side === "left" ? 1 : -1) * look.size * 1.12} ${look.size * 1.12})">${child(look)}</g></g>`
+  );
+};
+
+// Children on the same side share a pace and are spaced out, so they never walk through each other.
+const STUDENTS = [
+  student("left", 0.82, 420, { skin: "#f1c27d", hair: "#2b1d0e", style: "spiky", top: "#e03131", bottom: "#364fc7", wear: "shorts", shoes: "#212529", size: 1, bag: "#495057" }),
+  student("left", 0.62, 310, { skin: "#c68642", hair: "#1a1110", style: "braids", top: "#f783ac", bottom: "#f783ac", wear: "dress", shoes: "#c2255c", size: 0.9, holds: "balloon" }),
+  student("left", 0.38, 200, { skin: "#8d5524", hair: "#120c08", style: "curly", top: "#fcc419", bottom: "#495057", wear: "trousers", shoes: "#e8590c", size: 1.14, bag: "#2f9e44", glasses: true }),
+  student("left", 0.14, 90, { skin: "#ffdbac", hair: "#a0522d", style: "bun", top: "#7048e8", bottom: "#ffd43b", wear: "skirt", shoes: "#5f3dc4", size: 0.96, holds: "lunchbox" }),
+  student("right", 0.78, 620, { skin: "#e0ac69", hair: "#3b2417", style: "cap", top: "#20c997", bottom: "#343a40", wear: "shorts", shoes: "#f8f9fa", size: 0.86, holds: "ball", stripes: "#fff" }),
+  student("right", 0.5, 790, { skin: "#c68642", hair: "#1a1110", style: "ponytail", top: "#339af0", bottom: "#1c3d5a", wear: "trousers", shoes: "#e64980", size: 1.08, bag: "#f06595" }),
+  student("right", 0.22, 930, { skin: "#a86b3c", hair: "#0d0805", style: "short", top: "#fff", bottom: "#2b8a3e", wear: "shorts", shoes: "#1864ab", size: 0.94, bag: "#f76707", glasses: true, stripes: "#1c7ed6" }),
+].join("");
+
 /* ---------- traffic ---------- */
 
 const wheel = (x: number, r: number) =>
   `<g transform="translate(${x} ${-r})"><circle r="${r}" fill="#212529"/><g class="wheel-hub"><circle r="${r * 0.52}" fill="#dee2e6"/><path d="M${-r * 0.5} 0h${r}M0 ${-r * 0.5}v${r}" stroke="#495057" stroke-width="1.4"/></g></g>`;
 
 /** Vehicles are drawn facing right, centred on x = 0, with the tyres touching y = 0. */
+const shadow = (rx: number) => `<ellipse cy="1" rx="${rx}" ry="3.500" fill="#000" opacity=".25"/>`;
+
 const bus =
   `<ellipse cy="1" rx="70" ry="4" fill="#000" opacity=".25"/>` +
   `<path d="M-66-12v-34q0-9 9-9H52q9 0 11 9l4 20v14q0 4-4 4h-125q-4 0-4-4z" fill="#ffc53d"/>` +
@@ -133,17 +250,63 @@ const bus =
   wheel(-40, 11) +
   wheel(42, 11);
 
-const car = (paint: string) =>
-  `<ellipse cy="1" rx="44" ry="3.5" fill="#000" opacity=".25"/>` +
-  `<path d="M-42-9v-9q0-6 8-7l10-2 9-12q3-3 8-3h16q6 0 9 4l8 11 11 3q5 2 5 8v7q0 3-3 3h-78q-3 0-3-3z" fill="${paint}"/>` +
-  `<path d="M-18-27l8-10q2-2 5-2h4v12zM4-39h7q4 0 6 3l6 9H4z" fill="#d0ebff"/>` +
-  `<path d="M-40-17h80" stroke="#fff" stroke-width="1.5" opacity=".45"/>` +
-  `<rect x="37" y="-18" width="5" height="5" rx="2" fill="#fff3bf"/><rect x="-42" y="-18" width="4" height="5" rx="1" fill="#e03131"/>` +
-  wheel(-25, 9) +
-  wheel(25, 9);
+/** Three wheels, a canvas hood and a driver at the front. */
+const auto =
+  shadow(40) +
+  `<path d="M-34-12v-20q0-18 22-18h16q16 0 20 16l12 16v8q0 4-5 4h-60q-5 0-5-6z" fill="#2f9e44"/>` +
+  `<path d="M-34-30q0-22 24-22h14q18 0 22 18l-6 1q-3-13-16-13h-14q-18 0-18 16z" fill="#ffd43b"/>` +
+  `<path d="M-24-40h20v22h-20zM2-40h8q8 1 10 14l2 8H2z" fill="#343a40"/>` +
+  `<circle cx="9" cy="-32" r="4.500" fill="#c68642"/><path d="M3-19q0-9 7-9t6 9z" fill="#1c7ed6"/>` +
+  `<path d="M-34-17h66" stroke="#ffd43b" stroke-width="3"/><circle cx="33" cy="-14" r="3" fill="#fff3bf"/>` +
+  wheel(-20, 9) +
+  wheel(25, 8);
+
+const taxi =
+  shadow(46) +
+  `<path d="M-44-9v-12q0-5 7-6l9-1 9-12q3-3 8-3h18q6 0 9 4l9 11 11 3q6 2 6 9v7q0 3-3 3h-80q-3 0-3-3z" fill="#fcc419"/>` +
+  `<path d="M-18-28l8-10q2-2 5-2h6v12zM6-40h5q4 0 6 3l7 9H6z" fill="#d0ebff"/>` +
+  `<rect x="-10" y="-50" width="24" height="9" rx="2" fill="#212529"/><text x="2" y="-43" text-anchor="middle" font-size="7.500" font-weight="700" fill="#ffd43b">TAXI</text>` +
+  range(12)
+    .map((i) => `<rect x="${-42 + i * 7}" y="${i % 2 ? -18 : -15}" width="7" height="3" fill="#212529"/>`)
+    .join("") +
+  `<rect x="40" y="-19" width="5" height="5" rx="2" fill="#fff"/>` +
+  wheel(-26, 9) +
+  wheel(27, 9);
+
+/** A scooter and its rider, in a helmet. */
+const scooter =
+  shadow(28) +
+  `<path d="M-24-12q0-12 14-12h8l4 10h10l6-20h6l-2 24h-44q-2 0-2-2z" fill="#e8590c"/>` +
+  `<rect x="-18" y="-28" width="18" height="5" rx="2.500" fill="#212529"/>` +
+  `<path d="M-10-28l4-20q1-4 6-3l5 2q3 2 2 6l-3 12 10 3 3 14h-5l-3-10-12-2z" fill="#364fc7"/>` +
+  `<path d="M2-44l14 8" stroke="#364fc7" stroke-width="4.500" stroke-linecap="round"/><circle cx="17" cy="-35" r="2.500" fill="#c68642"/>` +
+  `<circle cx="1" cy="-57" r="7" fill="#c68642"/><path d="M-7-57q0-10 9-10t8 9h-9l-2 6q-6 0-6-5z" fill="#c92a2a"/>` +
+  `<path d="M16-38l4-6h6" stroke="#495057" stroke-width="2.500" fill="none"/>` +
+  wheel(-16, 8) +
+  wheel(22, 8);
+
+/** A delivery van with a parcel painted on the side. */
+const van =
+  shadow(50) +
+  `<path d="M-50-10v-42q0-5 5-5h58q5 0 5 5v42z" fill="#f1f3f5"/><path d="M20-44h14q5 0 8 5l8 14q2 2 2 6v9H20z" fill="#1098ad"/>` +
+  `<path d="M24-40h10q3 0 5 3l7 12H24z" fill="#d0ebff"/>` +
+  `<rect x="-30" y="-46" width="24" height="24" rx="2" fill="#d9a066"/><path d="M-18-46v24M-30-37h24" stroke="#8a5a2b" stroke-width="2.500"/>` +
+  `<path d="M-50-17h70" stroke="#1098ad" stroke-width="4"/><rect x="47" y="-20" width="5" height="5" rx="2" fill="#fff3bf"/>` +
+  wheel(-30, 10) +
+  wheel(32, 10);
+
+/** A tall four-wheel drive with luggage on the roof. */
+const jeep =
+  shadow(46) +
+  `<path d="M-42-10v-30q0-6 6-6h42q5 0 8 4l10 16 16 3q4 1 4 6v17z" fill="#862e9c"/>` +
+  `<path d="M-36-40h18v14h-18zM-12-40h16q3 0 5 3l7 11h-28z" fill="#d0ebff"/>` +
+  `<path d="M-34-48h40" stroke="#495057" stroke-width="2.500"/><rect x="-30" y="-57" width="16" height="9" rx="2" fill="#e8590c"/><rect x="-12" y="-55" width="14" height="7" rx="2" fill="#2f9e44"/>` +
+  `<circle cx="-46" cy="-26" r="7" fill="#212529"/><circle cx="-46" cy="-26" r="3" fill="#dee2e6"/><rect x="39" y="-21" width="5" height="6" rx="1" fill="#fff3bf"/>` +
+  wheel(-24, 11) +
+  wheel(26, 11);
 
 /**
- * `lane` is "stop" (near side, heading right, waits at the school) or "pass" (far side, heading left).
+ * `lane` is "stop" (near side, heading right, waits at the bus stop) or "pass" (far side, heading left).
  * `offset` is where in the lane's loop the vehicle starts, from 0 to 1; `still` is where it sits without motion.
  */
 const vehicle = (lane: "stop" | "pass", offset: number, still: number, body: string) =>
@@ -171,12 +334,13 @@ export const TOWN =
   `<rect y="726" width="1024" height="42" fill="#4a4f5c"/>` +
   `<path d="M0 748h1024" stroke="#fff" stroke-width="2" stroke-dasharray="22 18" opacity=".8"/>` +
   range(5)
-    .map((i) => `<rect x="612" y="${729 + i * 8}" width="30" height="4" fill="#fff" opacity=".85"/>`)
+    .map((i) => `<rect x="760" y="${729 + i * 8}" width="30" height="4" fill="#fff" opacity=".85"/>`)
     .join("") +
-  busStop(604) +
-  vehicle("pass", 0.1, 190, car("#1c7ed6")) +
-  vehicle("pass", 0.45, 610, car("#9c36b5")) +
-  vehicle("pass", 0.78, 880, car("#2f9e44")) +
-  vehicle("stop", 0.02, 520, bus) +
-  vehicle("stop", 0.36, 230, car("#e03131")) +
-  vehicle("stop", 0.69, 840, car("#f76707"));
+  busStop(752) +
+  STUDENTS +
+  vehicle("pass", 0.1, 190, scooter) +
+  vehicle("pass", 0.45, 610, van) +
+  vehicle("pass", 0.78, 880, jeep) +
+  vehicle("stop", 0.02, 680, bus) +
+  vehicle("stop", 0.36, 230, auto) +
+  vehicle("stop", 0.69, 840, taxi);
