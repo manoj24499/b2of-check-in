@@ -1,29 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Buddy from "@/components/Buddy";
+import Art from "@/components/Art";
+import { SCENES, SKY_DONE, SKY_STEP } from "@/components/drawings";
 import Icon from "@/components/Icon";
-import Brand from "./Brand";
-import HomeScreen from "./HomeScreen";
+import { firstName, initials } from "@/lib/names";
+import HomeScreen, { PAIRED } from "./HomeScreen";
+import Screen from "./Screen";
 import { kioskPost, TOKEN_KEY, type Action, type Child, type Parent, type Reply } from "./api";
 import ChildrenStep from "./steps/ChildrenStep";
+import ContactStep from "./steps/ContactStep";
 import NumberStep from "./steps/NumberStep";
 import PairStep from "./steps/PairStep";
 import ParentStep from "./steps/ParentStep";
 
 const IDLE_RESET_MS = 60_000;
 const DONE_RESET_MS = 6_000;
-const STEPS = ["parent", "children", "mobile", "code"] as const;
-/** What the colour panel says at each step. */
-const PANEL = {
-  parent: { label: "You", title: "Your\nname?" },
-  children: { label: "Child", title: "Which\nchild?" },
-  mobile: { label: "Mobile", title: "Your\nmobile?" },
-  code: { label: "Code", title: "Secret\ncode" },
-} as const;
+const STEPS = ["parent", "children", "number", "code"] as const;
 type Step = "home" | (typeof STEPS)[number] | "done";
 
-/** The parent's journey: home, name, children, mobile number, code. */
+/** The parent's journey: home, name, children, contact number, code. */
 export default function KioskApp({ appName }: { appName: string }) {
   // undefined until the browser's storage has been read; null when not paired.
   const [token, setToken] = useState<string | null | undefined>(undefined);
@@ -32,10 +28,11 @@ export default function KioskApp({ appName }: { appName: string }) {
   const [parent, setParent] = useState<Parent | null>(null);
   const [children, setChildren] = useState<Child[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
-  const [mobile, setMobile] = useState("");
+  const [contactId, setContactId] = useState("");
   const [code, setCode] = useState("");
   const [otp, setOtp] = useState<{ id: string; testCode?: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [doneAt, setDoneAt] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const reset = useCallback(() => {
@@ -43,7 +40,7 @@ export default function KioskApp({ appName }: { appName: string }) {
     setParent(null);
     setChildren([]);
     setSelected([]);
-    setMobile("");
+    setContactId("");
     setCode("");
     setOtp(null);
     setError(null);
@@ -106,7 +103,7 @@ export default function KioskApp({ appName }: { appName: string }) {
 
   const sendCode = () =>
     run(async () => {
-      const reply = await post<{ otpId: string; testCode?: string }>("send-otp", { parentId: parent?.id, childIds: selected, action, mobile });
+      const reply = await post<{ otpId: string; testCode?: string }>("send-otp", { parentId: parent?.id, childIds: selected, action, contactId });
       if (!reply.ok) return setError(reply.error);
       setOtp({ id: reply.data.otpId, testCode: reply.data.testCode });
       setCode("");
@@ -120,6 +117,7 @@ export default function KioskApp({ appName }: { appName: string }) {
         setCode("");
         return setError(reply.error);
       }
+      setDoneAt(new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }));
       setStep("done");
     });
 
@@ -141,130 +139,120 @@ export default function KioskApp({ appName }: { appName: string }) {
     );
   }
 
-  const header = (
-    <header className="k-header">
-      <Brand appName={appName} />
-      {step !== "done" && (
-        <button className="k-btn is-small" onClick={reset}>
-          <Icon name="back" />
-          Start again
-        </button>
-      )}
-    </header>
-  );
+  // Only contacts saved for every child picked can receive the code.
+  const picked = children.filter((c) => selected.includes(c.id));
+  const contacts = (picked[0]?.contacts ?? []).filter((x) => picked.every((c) => c.contacts.some((y) => y.id === x.id)));
+  const sentTo = contacts.find((x) => x.id === contactId);
 
   if (step === "done") {
-    const names = children.filter((c) => selected.includes(c.id)).map((c) => c.name);
+    const names = picked.map((c) => c.name);
+    const friendly = picked.map((c) => firstName(c.name)).join(" and ");
     return (
-      <main className={`k-screen ${arriving ? "is-arrive" : "is-leave"}`}>
-        {header}
+      <Screen appName={appName} aside={PAIRED} sky={SKY_DONE}>
         <div className="k-done">
-          <div className="k-confetti" aria-hidden="true">
-            {Array.from({ length: 28 }, (_, i) => (
-              <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `-${((i * 7) % 30) / 10}s` }} />
-            ))}
+          <div className="k-seal rise" aria-hidden="true">
+            <Icon name="check" size={54} />
           </div>
-          <div className="k-done-top">
-            <h1>
-              Checked <span className="k-big">{arriving ? "IN" : "OUT"}</span>
-            </h1>
-            <div className="k-seal" aria-hidden="true">
-              <i />
-              <i />
-              <span>
-                <Icon name="check" size="1em" />
-              </span>
-            </div>
+          <h1 className="d rise">
+            {arriving ? "You're " : "Off you "}
+            <span>{arriving ? "in!" : "go!"}</span>
+          </h1>
+          <p className="k-wish rise">{arriving ? `Have a brilliant day, ${friendly}!` : `See you next time, ${friendly}!`}</p>
+          <div className="k-card rise" role="status">
+            <span className="avatar" aria-hidden="true">
+              {initials(names[0] ?? "?")}
+            </span>
+            <span className="k-row-name">
+              {names.join(", ")}
+              <small className="mono">
+                {doneAt}, by {sentTo?.name ?? parent?.name}
+              </small>
+            </span>
+            <Icon name="shield" size={26} />
           </div>
-          <div className="k-card">
-            <Buddy size={88} />
-            <div className="k-card-words" role="status">
-              <p className="k-card-names">{names.join(", ")}</p>
-              <p>{arriving ? "Have a brilliant day." : "See you next time."}</p>
-            </div>
-            <button className="k-btn is-main" onClick={reset}>
-              All done
-            </button>
-            <div className="k-countdown" aria-hidden="true" />
-          </div>
+          <button className="k-btn is-small" onClick={reset}>
+            Bye for now
+          </button>
         </div>
-      </main>
+      </Screen>
     );
   }
 
   const at = STEPS.indexOf(step);
-  const hints = {
-    parent: "Type the first letters and tap your name.",
-    children: `Hi ${parent?.name ?? "there"}. Tap everyone ${arriving ? "staying today" : "coming home with you"}.`,
-    mobile: "We will text you a code.",
-    code: "Type the 6 numbers we sent to your phone.",
-  };
+  const panel = {
+    parent: { title: "Who's at the door?", text: "Type a few letters, then tap your name." },
+    children: {
+      title: arriving ? "Who's joining the fun today?" : "Who's heading home today?",
+      text: `Hi ${parent ? firstName(parent.name) : "there"}! Tap each superstar ${arriving ? "you're dropping off" : "coming home with you"}.`,
+    },
+    number: { title: "Where should the secret code fly?", text: "Pick a phone and we will zoom it over." },
+    code: { title: "Pop in the secret code", text: `6 magic digits just landed on the number ending ${sentTo?.hint.slice(-4) ?? "you chose"}.` },
+  }[step];
 
   return (
-    <main className={`k-screen ${arriving ? "is-arrive" : "is-leave"}`}>
-      {header}
+    <Screen
+      appName={appName}
+      sky={SKY_STEP}
+      aside={
+        <button className="k-btn is-small" onClick={reset}>
+          <Icon name="back" size={16} />
+          Start again
+        </button>
+      }
+    >
       <div className="k-flow">
         <div className="k-panel">
-          <p className="k-verb">{verb}</p>
-          <div key={step} className="k-ask">
-            <Buddy size={116} />
-            <h1>{PANEL[step].title}</h1>
-            <svg className="k-swoosh" viewBox="0 0 180 14" fill="none" aria-hidden="true">
-              <path pathLength={1} d="M3 11Q90 -2 177 7" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-            <p>{hints[step]}</p>
+          <p className="k-eyebrow">{verb}</p>
+          <h1 className="d">{panel.title}</h1>
+          <p className="k-lead">{panel.text}</p>
+          <Art key={step} className="k-scene" html={SCENES[at]} />
+          <div className="k-progress">
+            <div aria-hidden="true">
+              {STEPS.map((s, i) => (
+                <i key={s} className={i <= at ? "on" : ""} />
+              ))}
+            </div>
+            <p className="mono">
+              Step {at + 1} of {STEPS.length}
+            </p>
           </div>
-          <ol className="k-steps" aria-label="Steps">
-            {STEPS.map((s, i) => (
-              <li key={s} className={i < at ? "is-past" : ""} aria-current={i === at ? "step" : undefined}>
-                <i />
-                {PANEL[s].label}
-              </li>
-            ))}
-          </ol>
         </div>
 
-        <div className="k-body">
+        {/* Keyed by step, so each screen rises in. */}
+        <div key={step} className="k-body rise">
           {error && (
             <p className="k-error" role="alert">
               <Icon name="alert" />
               {error}
             </p>
           )}
-          {/* Keyed by step, so each screen slides in. */}
-          <div key={step} className="k-step">
-            {step === "parent" && <ParentStep post={post} busy={busy} onChoose={chooseParent} onError={setError} />}
-            {step === "children" && (
-              <ChildrenStep
-                action={action}
-                items={children}
-                selected={selected}
-                onToggle={(id) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]))}
-                onContinue={() => {
-                  setError(null);
-                  setStep("mobile");
-                }}
-              />
-            )}
-            {step === "mobile" && (
-              <NumberStep label="Your mobile number" value={mobile} onChange={setMobile} maxLength={15} ready={mobile.length >= 8} busy={busy} submitLabel="Send code" onSubmit={sendCode} />
-            )}
-            {step === "code" && (
-              <NumberStep
-                label="6 digit code"
-                note={otp?.testCode ? `Test mode, no text was sent. Code: ${otp.testCode}` : undefined}
-                value={code}
-                onChange={setCode}
-                maxLength={6}
-                ready={code.length === 6}
-                busy={busy}
-                submitLabel={verb}
-                onSubmit={verify}
-              />
-            )}
-          </div>
+          {step === "parent" && <ParentStep post={post} busy={busy} onChoose={chooseParent} onError={setError} />}
+          {step === "children" && (
+            <ChildrenStep
+              action={action}
+              items={children}
+              selected={selected}
+              onToggle={(id) => setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]))}
+              onContinue={() => {
+                setError(null);
+                setContactId(parent?.id ?? ""); // their own number to start with
+                setStep("number");
+              }}
+            />
+          )}
+          {step === "number" && <ContactStep items={contacts} chosen={contactId} busy={busy} onChoose={setContactId} onSend={sendCode} />}
+          {step === "code" && (
+            <NumberStep
+              note={otp?.testCode ? `Test mode, no text was sent. Code: ${otp.testCode}` : undefined}
+              value={code}
+              onChange={setCode}
+              busy={busy}
+              submitLabel={verb}
+              onSubmit={verify}
+            />
+          )}
         </div>
       </div>
-    </main>
+    </Screen>
   );
 }

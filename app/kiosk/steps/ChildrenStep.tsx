@@ -2,6 +2,7 @@
 
 import Icon from "@/components/Icon";
 import type { Action, Child } from "../api";
+import PickCard from "../PickCard";
 
 type Props = {
   action: Action;
@@ -11,35 +12,21 @@ type Props = {
   onContinue: () => void;
 };
 
-/** Each child is a tall card with their initial; tapping it picks them. */
+/** One card per child; tapping it picks them. */
 export default function ChildrenStep({ action, items, selected, onToggle, onContinue }: Props) {
   const arriving = action === "CHECK_IN";
   return (
     <>
-      <ul className="k-kids">
+      <ul className="k-cards">
         {items.map((c, i) => {
           const eligible = c.present !== arriving;
           const on = selected.includes(c.id);
-          return (
-            <li key={c.id} style={{ "--i": i } as React.CSSProperties}>
-              <button className="k-btn k-kid" aria-pressed={on} disabled={!eligible} onClick={() => onToggle(c.id)}>
-                <span className="k-kid-initial" aria-hidden="true">
-                  {c.name.charAt(0).toUpperCase()}
-                </span>
-                {on && (
-                  <span className="k-tick" aria-hidden="true">
-                    <Icon name="check" />
-                  </span>
-                )}
-                <span className="k-kid-name">{c.name}</span>
-                <small>{!eligible ? (arriving ? "Already here" : "Not checked in") : on ? (arriving ? "Staying today" : "Going home") : "Tap to pick"}</small>
-              </button>
-            </li>
-          );
+          const detail = !eligible ? (arriving ? "Already here" : "Not checked in") : on ? (arriving ? "Staying today" : "Going home") : "Tap to pick";
+          return <PickCard key={c.id} index={i} name={c.name} detail={detail} mark="tick" selected={on} disabled={!eligible} onClick={() => onToggle(c.id)} />;
         })}
       </ul>
-      <button className="k-btn is-main" disabled={selected.length === 0} onClick={onContinue}>
-        Next
+      <button className="k-btn k-main" disabled={selected.length === 0} onClick={onContinue}>
+        Let&apos;s go
         <span className="k-chip">
           <Icon name="next" />
         </span>

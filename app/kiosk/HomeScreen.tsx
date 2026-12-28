@@ -1,74 +1,54 @@
 "use client";
 
-import Buddy from "@/components/Buddy";
+import { SKY_HOME } from "@/components/drawings";
 import Icon from "@/components/Icon";
 import type { Action } from "./api";
-import Brand from "./Brand";
+import Screen from "./Screen";
 
-const HALVES = [
-  { action: "CHECK_IN", tone: "is-arrive", icon: "backpack", word: "in", text: "Drop off your child" },
-  { action: "CHECK_OUT", tone: "is-leave", icon: "home", word: "out", text: "Pick up your child" },
+const CHOICES = [
+  { action: "CHECK_IN", tone: "is-dark", icon: "login", label: "Check in", text: "Drop off your little star" },
+  { action: "CHECK_OUT", tone: "", icon: "logout", label: "Check out", text: "Time for the pick-up hug" },
 ] as const;
 
-/** B2OF's four pillars, as on b2of.com. */
-const PILLARS = ["Problem Solving", "Philosophy", "Philanthropy", "Physical Fitness"];
+export const PAIRED = (
+  <span className="mono k-paired">
+    <Icon name="shield" size={15} /> Paired tablet
+  </span>
+);
 
-const SPARKLE = "M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0z";
-
-function Sparkle({ size, style }: { size: number; style: React.CSSProperties }) {
-  return (
-    <svg className="k-spark" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={style}>
-      <path d={SPARKLE} />
-    </svg>
-  );
-}
-
-/** The first screen: two halves, check in and check out. */
+/** The first screen: check in or check out. */
 export default function HomeScreen({ appName, onPick }: { appName: string; onPick: (action: Action) => void }) {
-  // The list is written twice so the strip can loop without a gap.
-  const strip = [...PILLARS, ...PILLARS];
   return (
-    <main className="k-screen">
-      <header className="k-header">
-        <Brand appName={appName} />
-        <div className="k-hello">
-          <p>Hello there!</p>
-          <Buddy size={70} />
+    <Screen appName={appName} aside={PAIRED} sky={SKY_HOME}>
+      <div className="k-home">
+        <div className="rise">
+          <p className="k-eyebrow">Drop-off and pick-up</p>
+          <h1 className="d">
+            High five in.
+            <br />
+            <span className="k-faded">Big hug out.</span>
+            <br />
+            <span className="k-mark">Yay, done!</span>
+          </h1>
+          <p className="k-lead">Find your name, tap your superstar and pop in the secret code from your phone.</p>
         </div>
-      </header>
-
-      <div className="k-split">
-        {HALVES.map((h) => (
-          <button key={h.action} className={`k-half ${h.tone}`} aria-label={`Check ${h.word}: ${h.text}`} onClick={() => onPick(h.action)}>
-            <span className="k-half-words">
-              <Icon name={h.icon} />
-              <span className="k-half-small">Check</span>
-              <span className="k-big">{h.word.toUpperCase()}</span>
-              <span>{h.text}</span>
-            </span>
-          </button>
-        ))}
-        <Sparkle size={44} style={{ left: "37%", top: "12%" }} />
-        <Sparkle size={24} style={{ left: "33%", top: "24%", animationDuration: "5s" }} />
-        <Sparkle size={36} style={{ right: "7%", top: "11%", animationDuration: "10s" }} />
-      </div>
-
-      <div className="k-ticker" aria-hidden="true">
-        <div className="k-track">
-          {[0, 1].map((copy) => (
-            <div key={copy} style={{ display: "flex" }}>
-              {strip.map((word, i) => (
-                <span key={i}>
-                  {word}
-                  <svg viewBox="0 0 24 24">
-                    <path d={SPARKLE} />
-                  </svg>
+        <div className="k-choices">
+          {CHOICES.map((c) => (
+            <button key={c.action} className={`k-btn k-choice rise ${c.tone}`} onClick={() => onPick(c.action)}>
+              <Icon name={c.icon} size={44} />
+              <span className="k-choice-foot">
+                <span>
+                  <span className="d">{c.label}</span>
+                  <small>{c.text}</small>
                 </span>
-              ))}
-            </div>
+                <span className="k-chip">
+                  <Icon name="next" size={26} />
+                </span>
+              </span>
+            </button>
           ))}
         </div>
       </div>
-    </main>
+    </Screen>
   );
 }

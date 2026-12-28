@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Buddy from "@/components/Buddy";
 import Icon from "@/components/Icon";
-import Brand from "../Brand";
 import { kioskPost, TOKEN_KEY } from "../api";
+import Screen from "../Screen";
 
 /** Shown once, to staff, on a tablet that isn't set up yet. */
 export default function PairStep({ appName, onPaired }: { appName: string; onPaired: (token: string) => void }) {
@@ -24,29 +23,26 @@ export default function PairStep({ appName, onPaired }: { appName: string; onPai
   }
 
   return (
-    <main className="k-screen">
-      <header className="k-header">
-        <h1>
-          <Brand appName={appName} />
-        </h1>
-        <Buddy size={70} />
-      </header>
+    <Screen appName={appName}>
       <div className="k-pair">
-        <form onSubmit={pair}>
-          <label htmlFor="pairing">Staff: make a code under Admin, Tablets, and enter it here.</label>
-          <div className="k-field is-digits">
-            <input id="pairing" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" />
-          </div>
+        <form className="rise" onSubmit={pair}>
+          <p className="k-eyebrow">Staff only</p>
+          <h1 className="d">Set up this tablet</h1>
+          <label htmlFor="pairing">Make a code under Admin, Tablets, then enter it here.</label>
+          <input id="pairing" className="k-field d" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" />
           {error && (
             <p className="k-error" role="alert">
               {error}
             </p>
           )}
-          <button className="k-btn is-main" disabled={busy || code.trim().length < 4}>
-            <Icon name="tablet" /> Set up this tablet
+          <button className="k-btn k-main" disabled={busy || code.trim().length < 4}>
+            Pair tablet
+            <span className="k-chip">
+              <Icon name="next" />
+            </span>
           </button>
         </form>
       </div>
-    </main>
+    </Screen>
   );
 }

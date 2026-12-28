@@ -17,3 +17,8 @@ export const today = () => dayValue(dayKey())!;
 export function clock(instant: Date | null): string {
   return instant ? instant.toLocaleTimeString("en-IN", { timeZone: TIMEZONE, hour: "numeric", minute: "2-digit" }) : "";
 }
+
+/** "28 Dec", for a date column (stored as midnight UTC). */
+export function shortDay(date: Date): string {
+  return date.toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
+}

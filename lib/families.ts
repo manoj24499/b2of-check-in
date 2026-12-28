@@ -2,10 +2,11 @@ import { db } from "@/lib/db";
 import { cleanName, isValidMobile, mobileDigits } from "@/lib/text";
 
 export const IMPORT_ROW_LIMIT = 500;
+export const MAX_CONTACTS = 5;
 
 /**
- * Adds families from rows of: parent name, mobile, child name, [second parent name, second mobile].
- * One row is one child. A child counts as already saved only when linked to one of the row's parents, so two
+ * Adds families from rows of: contact name, mobile, child name, then optionally more contacts as name, mobile pairs.
+ * One row is one child. A child counts as already saved only when linked to one of the row's contacts, so two
  * children who share a name are never merged (which would let the wrong adult collect one).
  */
 export async function importFamilies(rows: string[][]) {
@@ -13,18 +14,25 @@ export async function importFamilies(rows: string[][]) {
   let added = 0;
   let skipped = 0;
   for (const [index, cells] of rows.entries()) {
-    const [p1 = "", m1 = "", child = "", p2 = "", m2 = ""] = cells;
+    const [p1 = "", m1 = "", child = "", ...rest] = cells;
     const line = index + 1;
     if (index === 0 && /mobile|phone/i.test(m1)) continue; // header row
     const parents = [{ name: cleanName(p1), mobile: mobileDigits(m1) }];
-    if (p2.trim() || m2.trim()) parents.push({ name: cleanName(p2), mobile: mobileDigits(m2) });
-    const childName = cleanName(child);
-    if (!childName || parents.some((p) => !p.name || !isValidMobile(p.mobile))) {
-      errors.push(`Row ${line}: needs a parent name, a valid mobile number and a child name.`);
+    for (let i = 0; i < rest.length; i += 2) {
+      const [name = "", mobile = ""] = rest.slice(i, i + 2);
+      if (name.trim() || mobile.trim()) parents.push({ name: cleanName(name), mobile: mobileDigits(mobile) });
+    }
+    if (parents.length > MAX_CONTACTS) {
+      errors.push(`Row ${line}: a child can be imported with at most ${MAX_CONTACTS} contacts.`);
       continue;
     }
-    if (parents.length === 2 && parents[0].mobile === parents[1].mobile) {
-      errors.push(`Row ${line}: the two parents need different mobile numbers.`);
+    const childName = cleanName(child);
+    if (!childName || parents.some((p) => !p.name || !isValidMobile(p.mobile))) {
+      errors.push(`Row ${line}: needs a child name, and a name and valid mobile number for each contact.`);
+      continue;
+    }
+    if (new Set(parents.map((p) => p.mobile)).size !== parents.length) {
+      errors.push(`Row ${line}: each contact needs a different mobile number.`);
       continue;
     }
 
@@ -57,14 +65,52 @@ export async function importFamilies(rows: string[][]) {
 }
 
 /**
- * Switches a parent off, along with any child who is then left with no parent. A child shared with another
- * parent stays. Records are kept, so past visits stay in the history.
+ * Gives a child another adult who may drop off and pick up. An adult already saved (same mobile and name, such as a
+ * sibling's parent) is linked rather than created again. Returns why it couldn't be done, or null.
  */
-export async function removeParent(id: string) {
+export async function addContact(childId: string, name: string, mobile: string): Promise<string | null> {
+  const contact = { name: cleanName(name), mobile: mobileDigits(mobile) };
+  if (!contact.name || !isValidMobile(contact.mobile)) return "Enter a name and a valid mobile number.";
+
+  return db.$transaction(async (tx) => {
+    const child = await tx.child.findFirst({ where: { id: childId, active: true }, select: { id: true } });
+    if (!child) return "That child has been removed. Refresh the page.";
+
+    let saved = await tx.parent.findUnique({ where: { mobile: contact.mobile } });
+    if (saved?.active && saved.name.toLowerCase() !== contact.name.toLowerCase()) {
+      return `That mobile number is already saved for ${saved.name}.`;
+    }
+    if (saved && !saved.active) {
+      // A removed number may belong to someone else now, so none of its old children come back with it.
+      await tx.parentChild.deleteMany({ where: { parentId: saved.id } });
+      saved = await tx.parent.update({ where: { id: saved.id }, data: { name: contact.name, active: true } });
+    }
+    saved ??= await tx.parent.create({ data: contact });
+
+    const linked = await tx.parentChild.createMany({ data: [{ parentId: saved.id, childId }], skipDuplicates: true });
+    return linked.count ? null : `${saved.name} is already a contact for this child.`;
+  });
+}
+
+/** Stops one adult collecting one child. A child always keeps at least one contact. */
+export async function removeContact(parentId: string, childId: string): Promise<string | null> {
+  return db.$transaction(async (tx) => {
+    const others = await tx.parentChild.count({ where: { childId, parentId: { not: parentId }, parent: { active: true } } });
+    if (!others) return "A child needs at least one contact. Add another first, or remove the child.";
+    await tx.parentChild.deleteMany({ where: { parentId, childId } });
+    // A code already sent to them must not work any more.
+    await tx.otp.updateMany({ where: { parentId, usedAt: null }, data: { usedAt: new Date() } });
+    await tx.parent.updateMany({ where: { id: parentId, children: { none: { child: { active: true } } } }, data: { active: false } });
+    return null;
+  });
+}
+
+/** Switches a child off, along with any contact left with no child. Records are kept for the history. */
+export async function removeChild(id: string) {
   await db.$transaction([
-    db.parent.updateMany({ where: { id }, data: { active: false } }),
-    db.child.updateMany({
-      where: { parents: { some: { parentId: id }, none: { parent: { active: true } } } },
+    db.child.updateMany({ where: { id }, data: { active: false } }),
+    db.parent.updateMany({
+      where: { children: { some: { childId: id }, none: { child: { active: true } } } },
       data: { active: false },
     }),
   ]);

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import type { Parent, Reply } from "../api";
+import PickCard from "../PickCard";
 
 type Props = {
   post: <T>(path: string, body: object) => Promise<Reply<T>>;
@@ -35,23 +36,12 @@ export default function ParentStep({ post, busy, onChoose, onError }: Props) {
   return (
     <>
       <div className="k-field">
-        <Icon name="search" />
+        <Icon name="search" size={24} />
         <input aria-label="Your name" autoFocus autoComplete="off" placeholder="First 3 letters" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <ul className="k-list">
+      <ul className="k-cards">
         {parents.map((p, i) => (
-          <li key={p.id} style={{ "--i": i } as React.CSSProperties}>
-            <button className="k-btn k-row" disabled={busy} onClick={() => onChoose(p)}>
-              <span className="k-initial" aria-hidden="true">
-                {p.name.charAt(0).toUpperCase()}
-              </span>
-              <span className="k-row-name">
-                {p.name}
-                <small>{p.hint}</small>
-              </span>
-              <Icon name="next" />
-            </button>
-          </li>
+          <PickCard key={p.id} index={i} name={p.name} detail={`Mobile ending ${p.hint.slice(-4)}`} mark="arrow" disabled={busy} onClick={() => onChoose(p)} />
         ))}
       </ul>
       {found?.q === q && parents.length === 0 && <p className="k-hint">No match. Please ask a staff member if your name is missing.</p>}

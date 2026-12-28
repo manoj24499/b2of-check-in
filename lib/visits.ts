@@ -1,15 +1,33 @@
 import { db } from "@/lib/db";
+import { maskMobile } from "@/lib/text";
 import { today } from "@/lib/time";
 import type { VisitAction } from "@/lib/otp";
 
-/** A parent's children, each with whether they are at the venue right now. */
+/**
+ * A parent's children, each with whether they are at the venue right now and the contacts a code may be sent to.
+ * Numbers are masked: this goes to the venue tablet.
+ */
 export async function childrenOfParent(parentId: string) {
   const children = await db.child.findMany({
     where: { active: true, parents: { some: { parentId, parent: { active: true } } } },
     orderBy: { name: "asc" },
-    select: { id: true, name: true, visits: { where: { date: today(), checkOutAt: null }, select: { id: true } } },
+    select: {
+      id: true,
+      name: true,
+      visits: { where: { date: today(), checkOutAt: null }, select: { id: true } },
+      parents: {
+        where: { parent: { active: true } },
+        orderBy: { parent: { name: "asc" } },
+        select: { parent: { select: { id: true, name: true, mobile: true } } },
+      },
+    },
   });
-  return children.map((c) => ({ id: c.id, name: c.name, present: c.visits.length > 0 }));
+  return children.map((c) => ({
+    id: c.id,
+    name: c.name,
+    present: c.visits.length > 0,
+    contacts: c.parents.map(({ parent }) => ({ id: parent.id, name: parent.name, hint: maskMobile(parent.mobile) })),
+  }));
 }
 
 /** Checks children in or out and returns how many actually changed. */

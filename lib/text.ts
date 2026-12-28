@@ -9,15 +9,6 @@ export function isValidMobile(digits: string): boolean {
   return digits.length >= 8 && digits.length <= 15;
 }
 
-/** The typed number is the saved one. A country code on only one side is tolerated when 10 digits agree. */
-export function sameMobile(saved: string, typed: string): boolean {
-  const a = mobileDigits(saved);
-  const b = mobileDigits(typed);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  return a.length >= 10 && b.length >= 10 && a.slice(-10) === b.slice(-10);
-}
-
 export function cleanName(raw: string): string {
   return raw.trim().replace(/\s+/g, " ").slice(0, 100);
 }

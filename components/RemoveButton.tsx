@@ -4,11 +4,23 @@ import { useRouter } from "next/navigation";
 import Icon from "./Icon";
 import { send } from "./send";
 
-export default function RemoveButton({ url, body, confirm }: { url: string; body: object; confirm: string }) {
+type Props = {
+  url: string;
+  body: object;
+  confirm: string;
+  /** Show only the bin; give `label` so it can still be read out. */
+  icon?: boolean;
+  label?: string;
+};
+
+export default function RemoveButton({ url, body, confirm, icon, label }: Props) {
   const router = useRouter();
   return (
     <button
-      className="a-link"
+      type="button"
+      className={icon ? "a-icon" : "a-btn"}
+      aria-label={label}
+      title={label}
       onClick={async () => {
         if (!window.confirm(confirm)) return;
         const reply = await send(url, "DELETE", body);
@@ -16,7 +28,7 @@ export default function RemoveButton({ url, body, confirm }: { url: string; body
         router.refresh();
       }}
     >
-      <Icon name="trash" /> Remove
+      <Icon name="trash" size={15} /> {!icon && "Remove"}
     </button>
   );
 }

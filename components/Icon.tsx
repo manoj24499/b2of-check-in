@@ -1,6 +1,5 @@
 const PATHS = {
-  backpack: "M7 20V9a5 5 0 0 1 10 0v11H7zM9 4.8V3h6v1.8M10 13h4M9 20v-4h6v4M4 12v6M20 12v6",
-  home: "M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5",
+  shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-4 3.6-6 8-6s8 2 8 6",
   users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 3-5.5 6.500-5.500s6.500 1.900 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 6.500M17.500 14.800c2.400.600 4 2.400 4 5.200",
   phone: "M8 3h8a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 16 21H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3zM11 18h2",
@@ -20,8 +19,8 @@ const PATHS = {
   upload: "M12 16V5M7 9l5-5 5 5M5 20h14",
   plus: "M12 5v14M5 12h14",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
-  logout: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
-  login: "M14 4h5v16h-5M10 8l4 4-4 4M14 12H4",
+  logout: "M10 4H5v16h5M9 12h12M17 8l4 4-4 4",
+  login: "M14 4h5v16h-5M3 12h11M10 8l4 4-4 4",
 };
 
 export type IconName = keyof typeof PATHS;
@@ -29,7 +28,7 @@ export type IconName = keyof typeof PATHS;
 /** Line icons, drawn in the surrounding text colour. Decorative: always pair with words or an aria-label. */
 export default function Icon({ name, size = "1.25em", className }: { name: IconName; size?: number | string; className?: string }) {
   return (
-    <svg className={`icon ${className ?? ""}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={`icon ${className ?? ""}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );

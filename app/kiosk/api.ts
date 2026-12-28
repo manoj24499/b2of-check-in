@@ -4,7 +4,8 @@ export const TOKEN_KEY = "b2of_tablet_token";
 
 export type Action = "CHECK_IN" | "CHECK_OUT";
 export type Parent = { id: string; name: string; hint: string };
-export type Child = { id: string; name: string; present: boolean };
+export type Contact = { id: string; name: string; hint: string };
+export type Child = { id: string; name: string; present: boolean; contacts: Contact[] };
 
 export type Reply<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
 

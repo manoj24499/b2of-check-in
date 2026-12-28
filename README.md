@@ -1,6 +1,6 @@
 # B2OF check-in
 
-Parents check their children in and out on a tablet at the venue, confirmed by a code texted to their phone.
+Parents check their children in and out on a tablet at the venue, confirmed by a code texted to the number saved for them.
 
 ## Run it
 

@@ -11,7 +11,7 @@ export default function VisitButton({ childId, name, present }: { childId: strin
   const label = present ? "Check out" : "Check in";
   return (
     <button
-      className={present ? "a-btn" : "a-btn main"}
+      className={present ? "a-btn main" : "a-btn"}
       disabled={busy}
       onClick={async () => {
         if (!window.confirm(`${label} ${name} without a parent code?`)) return;
@@ -22,7 +22,7 @@ export default function VisitButton({ childId, name, present }: { childId: strin
         setBusy(false);
       }}
     >
-      <Icon name={present ? "logout" : "login"} />
+      <Icon name={present ? "logout" : "login"} size={15} />
       {label}
     </button>
   );

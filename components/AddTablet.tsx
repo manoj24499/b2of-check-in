@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Critter from "@/components/Critter";
 import Icon from "@/components/Icon";
 import { send } from "./send";
 
@@ -22,21 +23,31 @@ export default function AddTablet() {
   }
 
   return (
-    <div className="a-panel a-form">
-      <form className="a-row" onSubmit={add}>
-        <input className="a-input" style={{ maxWidth: "20rem" }} placeholder="Tablet name, e.g. Front desk" aria-label="Tablet name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <button className="a-btn main">
-          <Icon name="plus" /> Get pairing code
-        </button>
-      </form>
-      {error && <p style={{ color: "var(--bad)" }}>{error}</p>}
+    <>
+      <div className="a-card a-add">
+        <form className="a-actions" onSubmit={add}>
+          <input className="a-input a-wide" placeholder="Tablet name, for example Front desk" aria-label="Tablet name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <button className="a-btn main">
+            <Icon name="plus" size={15} /> Get pairing code
+          </button>
+        </form>
+        {error && (
+          <p className="a-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
       {code && (
-        <p role="status">
-          Type this on the tablet within 15 minutes. It is shown only now.
-          <br />
-          <span className="a-code">{code}</span>
-        </p>
+        <div className="a-code" role="status">
+          <Critter index={5} />
+          <span className="d">{code}</span>
+          <p>
+            Type this on the tablet within 15 minutes.
+            <br />
+            It works once.
+          </p>
+        </div>
       )}
-    </div>
+    </>
   );
 }

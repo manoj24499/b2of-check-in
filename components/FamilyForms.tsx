@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
 import { send } from "./send";
 
-const FIELDS = ["Parent name", "Parent mobile", "Child name", "Second parent name (optional)", "Second parent mobile (optional)"];
-const EMPTY = ["", "", "", "", ""];
+// The order of a row: the first contact, the child, then a name and mobile for each further contact.
+const FIELDS = ["Contact name", "Contact mobile", "Child name"];
+const EMPTY = ["", "", ""];
+const MAX_CONTACTS = 5;
 
 export default function FamilyForms() {
   const router = useRouter();
@@ -14,6 +16,8 @@ export default function FamilyForms() {
   const [csv, setCsv] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string[]>([]);
+  const extra = (row.length - FIELDS.length) / 2;
+  const set = (i: number, value: string) => setRow(row.map((v, j) => (j === i ? value : v)));
 
   async function submit(body: { row: string[] } | { csv: string }) {
     setBusy(true);
@@ -32,46 +36,73 @@ export default function FamilyForms() {
     setBusy(false);
   }
 
+  const contactButton = extra < MAX_CONTACTS - 1 && (
+    <button type="button" className="a-btn" onClick={() => setRow([...row, "", ""])}>
+      <Icon name="plus" size={15} /> Add contact
+    </button>
+  );
+  const field = (i: number, label: string, type: string, ariaLabel = label) => (
+    <input className="a-input" type={type} placeholder={label} aria-label={ariaLabel} required value={row[i]} onChange={(e) => set(i, e.target.value)} />
+  );
+
   return (
-    <div className="a-cols">
+    <div className="a-forms">
       <form
-        className="a-panel a-form"
+        className="a-card a-form is-new"
         onSubmit={(e) => {
           e.preventDefault();
           submit({ row });
         }}
       >
-        <h2>
-          <Icon name="plus" /> Add one child
-        </h2>
-        {FIELDS.map((label, i) => (
-          <input key={label} className="a-input" placeholder={label} aria-label={label} required={i < 3} value={row[i]} onChange={(e) => setRow(row.map((v, j) => (j === i ? e.target.value : v)))} />
-        ))}
-        <button className="a-btn main" disabled={busy}>
-          <Icon name="plus" /> Add child
-        </button>
+        <h2>Welcome a new child</h2>
+        {field(2, "Child name", "text")}
+        <div className="a-pair">
+          {field(0, "Contact name", "text")}
+          {field(1, "Contact mobile", "tel")}
+        </div>
+        {Array.from({ length: extra }, (_, n) => {
+          const at = FIELDS.length + 2 * n;
+          return (
+            <div key={n} className="a-pair has-remove">
+              {field(at, "Contact name", "text", `Contact ${n + 2} name`)}
+              {field(at + 1, "Contact mobile", "tel", `Contact ${n + 2} mobile`)}
+              <button type="button" className="a-icon" aria-label={`Remove contact ${n + 2}`} onClick={() => setRow(row.filter((_, j) => j !== at && j !== at + 1))}>
+                <Icon name="trash" size={15} />
+              </button>
+            </div>
+          );
+        })}
+        <div className="a-actions">
+          {contactButton}
+          <button className="a-btn main a-grow" disabled={busy}>
+            Add child
+          </button>
+        </div>
       </form>
 
       <form
-        className="a-panel a-form"
+        className="a-card a-form is-list"
         onSubmit={(e) => {
           e.preventDefault();
           submit({ csv });
         }}
       >
-        <h2>
-          <Icon name="upload" /> Import a list
-        </h2>
-        <p className="a-muted">One child per row: {FIELDS.join(", ")}. Paste from a spreadsheet or choose a CSV file.</p>
-        <input type="file" accept=".csv,text/csv" aria-label="CSV file" onChange={async (e) => setCsv((await e.target.files?.[0]?.text()) ?? "")} />
-        <textarea className="a-input" rows={8} aria-label="Rows to import" value={csv} onChange={(e) => setCsv(e.target.value)} />
-        <button className="a-btn main" disabled={busy || !csv.trim()}>
-          <Icon name="upload" /> Import list
+        <h2>Bring in a whole list</h2>
+        <p className="a-muted">{FIELDS.join(", ")}. Add more name and mobile columns for more contacts.</p>
+        <div className="a-drop">
+          <label>
+            <Icon name="upload" size={16} /> Choose a CSV file
+            <input type="file" accept=".csv,text/csv" onChange={async (e) => setCsv((await e.target.files?.[0]?.text()) ?? "")} />
+          </label>
+          <textarea rows={3} aria-label="Rows to import" placeholder="or paste rows here" value={csv} onChange={(e) => setCsv(e.target.value)} />
+        </div>
+        <button className="a-btn blue" disabled={busy || !csv.trim()}>
+          <Icon name="upload" size={15} /> Import list
         </button>
       </form>
 
       {result.length > 0 && (
-        <ul role="status" style={{ gridColumn: "1 / -1" }}>
+        <ul role="status" className="a-result">
           {result.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
