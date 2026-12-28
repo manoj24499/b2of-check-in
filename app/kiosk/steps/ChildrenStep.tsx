@@ -22,7 +22,7 @@ export default function ChildrenStep({ action, items, selected, onToggle, onCont
           const eligible = c.present !== arriving;
           const on = selected.includes(c.id);
           const detail = !eligible ? (arriving ? "Already here" : "Not checked in") : on ? (arriving ? "Staying today" : "Going home") : "Tap to pick";
-          return <PickCard key={c.id} index={i} name={c.name} detail={detail} mark="tick" selected={on} disabled={!eligible} onClick={() => onToggle(c.id)} />;
+          return <PickCard key={c.id} index={i} name={c.name} avatar={c.avatar} detail={detail} mark="tick" selected={on} disabled={!eligible} onClick={() => onToggle(c.id)} />;
         })}
       </ul>
       <button className="k-btn k-main" disabled={selected.length === 0} onClick={onContinue}>

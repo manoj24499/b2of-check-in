@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
+import type { AvatarCode } from "@/lib/avatars";
+import AvatarPicker from "./AvatarPicker";
 import { send } from "./send";
 
 // The order of a row: the first contact, the child, then a name and mobile for each further contact.
@@ -13,13 +15,14 @@ const MAX_CONTACTS = 5;
 export default function FamilyForms() {
   const router = useRouter();
   const [row, setRow] = useState(EMPTY);
+  const [avatar, setAvatar] = useState<AvatarCode | null>(null);
   const [csv, setCsv] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string[]>([]);
   const extra = (row.length - FIELDS.length) / 2;
   const set = (i: number, value: string) => setRow(row.map((v, j) => (j === i ? value : v)));
 
-  async function submit(body: { row: string[] } | { csv: string }) {
+  async function submit(body: { row: string[]; avatar?: AvatarCode } | { csv: string }) {
     setBusy(true);
     setResult([]);
     const reply = await send<{ added: number; skipped: number; errors: string[] }>("/api/admin/families", "POST", body);
@@ -28,8 +31,10 @@ export default function FamilyForms() {
       const { added, skipped, errors } = reply.data;
       setResult([`${added} children added, ${skipped} already saved.`, ...errors]);
       if (!errors.length) {
-        if ("row" in body) setRow(EMPTY);
-        else setCsv("");
+        if ("row" in body) {
+          setRow(EMPTY);
+          setAvatar(null);
+        } else setCsv("");
       }
       router.refresh();
     }
@@ -51,11 +56,13 @@ export default function FamilyForms() {
         className="a-card a-form is-new"
         onSubmit={(e) => {
           e.preventDefault();
-          submit({ row });
+          submit({ row, avatar: avatar ?? undefined });
         }}
       >
         <h2>Welcome a new child</h2>
         {field(2, "Child name", "text")}
+        <p className="a-muted">Pick an avatar</p>
+        <AvatarPicker value={avatar} onChange={setAvatar} label="Avatar for the new child" />
         <div className="a-pair">
           {field(0, "Contact name", "text")}
           {field(1, "Contact mobile", "tel")}

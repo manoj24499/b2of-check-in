@@ -1,10 +1,13 @@
-import Critter, { CRITTER_COUNT } from "@/components/Critter";
 import Icon from "@/components/Icon";
+import { avatarSrc, type AvatarCode } from "@/lib/avatars";
+import { initials } from "@/lib/names";
 
 type Props = {
-  /** Position in the list; picks the animal and colour. */
+  /** Position in the list; picks the colour. */
   index: number;
   name: string;
+  /** A child's portrait; without one the initials are shown. */
+  avatar?: AvatarCode | null;
   detail: string;
   /** "tick" for any number of picks, "radio" for one, "arrow" to move straight on. */
   mark: "tick" | "radio" | "arrow";
@@ -13,14 +16,20 @@ type Props = {
   onClick: () => void;
 };
 
+/** Cards take colours in list order, so neighbours never match. */
+const COLOURS = 6;
+
 /** A large card for one child or grown-up. */
-export default function PickCard({ index, name, detail, mark, selected, disabled, onClick }: Props) {
-  const who = index % CRITTER_COUNT;
+export default function PickCard({ index, name, avatar, detail, mark, selected, disabled, onClick }: Props) {
+  const who = index % COLOURS;
   return (
     <li>
       <button type="button" className={`k-pick is-${who}`} aria-pressed={mark === "arrow" ? undefined : !!selected} disabled={disabled} onClick={onClick}>
         <span className="k-pick-art">
-          <Critter index={who} />
+          <span className="k-medal d" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small inline drawing */}
+            {avatar ? <img src={avatarSrc(avatar)} alt="" /> : initials(name)}
+          </span>
         </span>
         <span className="k-pick-name d">{name}</span>
         <span className="k-pick-tag">{detail}</span>

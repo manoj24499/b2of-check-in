@@ -1,3 +1,4 @@
+import { isAvatar } from "@/lib/avatars";
 import { db } from "@/lib/db";
 import { maskMobile } from "@/lib/text";
 import { today } from "@/lib/time";
@@ -14,6 +15,7 @@ export async function childrenOfParent(parentId: string) {
     select: {
       id: true,
       name: true,
+      avatar: true,
       visits: { where: { date: today(), checkOutAt: null }, select: { id: true } },
       parents: {
         where: { parent: { active: true } },
@@ -25,6 +27,7 @@ export async function childrenOfParent(parentId: string) {
   return children.map((c) => ({
     id: c.id,
     name: c.name,
+    avatar: isAvatar(c.avatar) ? c.avatar : null,
     present: c.visits.length > 0,
     contacts: c.parents.map(({ parent }) => ({ id: parent.id, name: parent.name, hint: maskMobile(parent.mobile) })),
   }));

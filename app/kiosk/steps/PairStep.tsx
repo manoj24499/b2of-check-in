@@ -25,7 +25,7 @@ export default function PairStep({ appName, onPaired }: { appName: string; onPai
   return (
     <Screen appName={appName}>
       <div className="k-pair">
-        <form className="rise" onSubmit={pair}>
+        <form onSubmit={pair}>
           <p className="k-eyebrow">Staff only</p>
           <h1 className="d">Set up this tablet</h1>
           <label htmlFor="pairing">Make a code under Admin, Tablets, then enter it here.</label>

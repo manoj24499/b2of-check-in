@@ -1,9 +1,10 @@
 import AddContact from "@/components/AddContact";
-import Face from "@/components/Face";
+import ChildAvatar from "@/components/ChildAvatar";
 import FamilyForms from "@/components/FamilyForms";
 import PageTitle from "@/components/PageTitle";
 import RemoveButton from "@/components/RemoveButton";
 import { requireAdminPage } from "@/lib/auth";
+import { isAvatar } from "@/lib/avatars";
 import { db } from "@/lib/db";
 
 export const metadata = { title: "Families" };
@@ -27,7 +28,7 @@ export default async function FamiliesPage() {
           {children.map((child, i) => (
             <li key={child.id} className="a-card a-family">
               <div className="a-who">
-                <Face index={i} size={56} />
+                <ChildAvatar childId={child.id} childName={child.name} avatar={isAvatar(child.avatar) ? child.avatar : null} index={i} />
                 <b>{child.name}</b>
                 <RemoveButton icon label={`Remove ${child.name}`} url="/api/admin/families" body={{ kind: "child", id: child.id }} confirm={`Remove ${child.name}? Past attendance is kept.`} />
               </div>

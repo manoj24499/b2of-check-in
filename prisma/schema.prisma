@@ -43,6 +43,7 @@ model Parent {
 model Child {
   id        String   @id @default(cuid())
   name      String
+  avatar    String?  // a portrait code from lib/avatars.ts
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 

@@ -1,3 +1,4 @@
+import type { AvatarCode } from "@/lib/avatars";
 import { db } from "@/lib/db";
 import { cleanName, isValidMobile, mobileDigits } from "@/lib/text";
 
@@ -8,8 +9,9 @@ export const MAX_CONTACTS = 5;
  * Adds families from rows of: contact name, mobile, child name, then optionally more contacts as name, mobile pairs.
  * One row is one child. A child counts as already saved only when linked to one of the row's contacts, so two
  * children who share a name are never merged (which would let the wrong adult collect one).
+ * `avatar` is for the welcome form, which adds one child.
  */
-export async function importFamilies(rows: string[][]) {
+export async function importFamilies(rows: string[][], avatar?: AvatarCode) {
   const errors: string[] = [];
   let added = 0;
   let skipped = 0;
@@ -53,8 +55,8 @@ export async function importFamilies(rows: string[][]) {
         where: { name: { equals: childName, mode: "insensitive" }, parents: { some: { parentId: { in: ids } } } },
       });
       const childId = known
-        ? (await tx.child.update({ where: { id: known.id }, data: { active: true } })).id
-        : (await tx.child.create({ data: { name: childName } })).id;
+        ? (await tx.child.update({ where: { id: known.id }, data: { active: true, avatar } })).id
+        : (await tx.child.create({ data: { name: childName, avatar } })).id;
       await tx.parentChild.createMany({ data: ids.map((parentId) => ({ parentId, childId })), skipDuplicates: true });
       return !known;
     });
@@ -103,6 +105,10 @@ export async function removeContact(parentId: string, childId: string): Promise<
     await tx.parent.updateMany({ where: { id: parentId, children: { none: { child: { active: true } } } }, data: { active: false } });
     return null;
   });
+}
+
+export async function setAvatar(childId: string, avatar: AvatarCode) {
+  await db.child.updateMany({ where: { id: childId, active: true }, data: { avatar } });
 }
 
 /** Switches a child off, along with any contact left with no child. Records are kept for the history. */

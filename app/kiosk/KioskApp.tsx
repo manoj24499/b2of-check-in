@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Art from "@/components/Art";
-import { SCENES, SKY_DONE, SKY_STEP } from "@/components/drawings";
+import { SCENES } from "@/components/kioskArt";
 import Icon from "@/components/Icon";
 import { firstName, initials } from "@/lib/names";
 import HomeScreen, { PAIRED } from "./HomeScreen";
@@ -188,17 +188,17 @@ export default function KioskApp({ appName }: { appName: string }) {
     const names = picked.map((c) => c.name);
     const friendly = picked.map((c) => firstName(c.name)).join(" and ");
     return (
-      <Screen appName={appName} aside={PAIRED} sky={SKY_DONE}>
+      <Screen key="done" appName={appName} aside={PAIRED} scene>
         <div className="k-done">
-          <div className="k-seal rise" aria-hidden="true">
+          <div className="k-seal" aria-hidden="true">
             <Icon name="check" size={54} />
           </div>
-          <h1 className="d rise">
+          <h1 className="d">
             {arriving ? "You're " : "Off you "}
             <span>{arriving ? "in!" : "go!"}</span>
           </h1>
-          <p className="k-wish rise">{arriving ? `Have a brilliant day, ${friendly}!` : `See you next time, ${friendly}!`}</p>
-          <div className="k-card rise" role="status">
+          <p className="k-wish">{arriving ? `Have a brilliant day, ${friendly}!` : `See you next time, ${friendly}!`}</p>
+          <div className="k-card" role="status">
             <span className="avatar" aria-hidden="true">
               {initials(names[0] ?? "?")}
             </span>
@@ -232,7 +232,8 @@ export default function KioskApp({ appName }: { appName: string }) {
   return (
     <Screen
       appName={appName}
-      sky={SKY_STEP}
+      key="steps"
+      scene
       aside={
         <div className="k-nav">
           <button className="k-btn is-small" onClick={goBack} disabled={busy}>
@@ -250,8 +251,12 @@ export default function KioskApp({ appName }: { appName: string }) {
       <div className="k-flow">
         <div className="k-panel">
           <p className="k-eyebrow">{verb}</p>
-          <h1 className="d">{panel.title}</h1>
-          <p className="k-lead">{panel.text}</p>
+          <h1 key={`title-${step}`} className="d">
+            {panel.title}
+          </h1>
+          <p key={`text-${step}`} className="k-lead">
+            {panel.text}
+          </p>
           <Art key={step} className="k-scene" html={SCENES[at]} />
           <div className="k-progress">
             <div aria-hidden="true">
@@ -265,8 +270,8 @@ export default function KioskApp({ appName }: { appName: string }) {
           </div>
         </div>
 
-        {/* Keyed by step, so each screen rises in. */}
-        <div key={step} className="k-body rise">
+        {/* Keyed by step, so each screen is new and animates in. */}
+        <div key={step} className="k-body">
           {error && (
             <p className="k-error" role="alert">
               <Icon name="alert" />
