@@ -16,6 +16,8 @@
 
 .k-btn { display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-weight: 500; transition: translate 0.2s, box-shadow 0.2s, border-color 0.2s; }
 .k-btn:hover:not(:disabled) { translate: 0 -1px; border-color: var(--orange); }
+.k-nav { display: flex; gap: 10px; }
+@media (max-width: 520px) { .k-restart.k-btn { display: none; } }
 .k-btn.is-small { flex: none; white-space: nowrap; height: 44px; padding: 0 18px; font-size: 14px; }
 .k-chip { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--orange); color: #fff; font-size: 16px; transition: translate 0.25s; }
 .k-btn:hover:not(:disabled) .k-chip { translate: 4px 0; }

@@ -82,6 +82,46 @@ export default function KioskApp({ appName }: { appName: string }) {
     [token, reset],
   );
 
+  /** One step back, for the header button and for the tablet's own back key. */
+  const goBack = useCallback(() => {
+    if (busy) return; // a reply on its way would move the screen forward again
+    setError(null);
+    if (step === "parent" || step === "done") return reset();
+    if (step === "children") {
+      setParent(null);
+      setChildren([]);
+      setSelected([]);
+      return setStep("parent");
+    }
+    if (step === "number") return setStep("children");
+    if (step === "code") {
+      setCode("");
+      setOtp(null);
+      setStep("number");
+    }
+  }, [busy, step, reset]);
+
+  // The tablet's back key must not leave the check-in page. A spare history entry catches it, and it is put back each
+  // time. Browsers skip entries added before anyone has touched the page, so it is added on the first touch too.
+  useEffect(() => {
+    const guard = () => {
+      if (!window.history.state?.kiosk) window.history.pushState({ kiosk: true }, "");
+    };
+    const onBack = () => {
+      guard();
+      goBack();
+    };
+    guard();
+    window.addEventListener("pointerdown", guard);
+    window.addEventListener("keydown", guard);
+    window.addEventListener("popstate", onBack);
+    return () => {
+      window.removeEventListener("pointerdown", guard);
+      window.removeEventListener("keydown", guard);
+      window.removeEventListener("popstate", onBack);
+    };
+  }, [goBack]);
+
   async function run(work: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
@@ -194,10 +234,17 @@ export default function KioskApp({ appName }: { appName: string }) {
       appName={appName}
       sky={SKY_STEP}
       aside={
-        <button className="k-btn is-small" onClick={reset}>
-          <Icon name="back" size={16} />
-          Start again
-        </button>
+        <div className="k-nav">
+          <button className="k-btn is-small" onClick={goBack} disabled={busy}>
+            <Icon name="back" size={16} />
+            Back
+          </button>
+          {step !== "parent" && (
+            <button className="k-btn is-small k-restart" onClick={reset}>
+              Start again
+            </button>
+          )}
+        </div>
       }
     >
       <div className="k-flow">
