@@ -3,7 +3,8 @@
 .k-screen.has-scene { background: linear-gradient(#d9efff, #eef8ff 55%, #fff6e6); }
 .k-sky, .k-ground { position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none; }
 .k-sky { top: 0; height: 768px; }
-.k-ground { bottom: 0; height: 288px; }
+/* The street is scaled to the screen's width, so on wide screens it needs more height or the school's flag is cut off. */
+.k-ground { bottom: 0; height: max(288px, 20.5vw); }
 .k-sky svg, .k-ground svg { display: block; width: 100%; height: 100%; }
 .k-sky svg { overflow: visible; } /* clouds sail on past the drawing to the edges of wide screens */
 
@@ -248,12 +249,6 @@ div.k-field .icon { color: #8a8e99; }
   .k-ground { height: 150px; }
 }
 
-/* The home screen's balloon floats clear of the header and the headline. */
-.k-sky .balloon { transform: translate(-40px, 60px); }
-@media (orientation: portrait) {
-  .k-sky .balloon { transform: translate(-395px, 90px); }
-}
-
 /* Laptops and desktops only: a mouse or trackpad on a wide screen. Touch tablets keep their own sizes. */
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) and (min-height: 560px) {
   .k-header .k-btn.is-small, .k-paired { font-size: 16px; }
@@ -275,7 +270,7 @@ div.k-field .icon { color: #8a8e99; }
 }
 
 /* The drawings' own movement. */
-svg .flap, svg .sway, svg .float, svg .flag, svg .rays, svg .wheel, svg .tw, svg .blink, svg .peek, svg .wave, svg .hop, svg .send, svg .ping, svg .buzz, svg .pop, svg .jig { transform-box: fill-box; transform-origin: center; }
+svg .sway, svg .float, svg .flag, svg .rays, svg .wheel, svg .tw, svg .blink, svg .peek, svg .wave, svg .hop, svg .send, svg .ping, svg .buzz, svg .pop, svg .jig { transform-box: fill-box; transform-origin: center; }
 svg .sway { transform-origin: 50% 100%; animation: sway 3.4s ease-in-out infinite alternate; }
 @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .float { animation: float 5s ease-in-out infinite alternate; }
@@ -285,8 +280,6 @@ svg .flag { transform-origin: 0 50%; animation: flag 1.2s ease-in-out infinite a
 .rays { animation: turn 24s linear infinite; }
 .wheel { animation: turn 0.9s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
-.cross { animation: cross 18s linear -7s infinite; }
-@keyframes cross { from { transform: translateX(-120px); } to { transform: translateX(1060px); } }
 .tw { animation: twinkle 2.4s ease-in-out infinite; }
 @keyframes twinkle { 50% { transform: scale(0.45) rotate(45deg); } }
 .blink { animation: blink 4s infinite; }
@@ -309,5 +302,3 @@ svg .wave { transform-origin: 0 100%; animation: wave 1s ease-in-out infinite al
 @keyframes pop { 30% { transform: translateY(-10px) scale(1.25); } 60% { transform: none; } }
 .jig { animation: jig 2.8s ease-in-out infinite; }
 @keyframes jig { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-7deg); } 80% { transform: rotate(7deg); } 90% { transform: rotate(-4deg); } }
-.flap { animation: flap 0.7s ease-in-out infinite alternate; }
-@keyframes flap { to { transform: scaleY(0.25) translateY(-6px); } }

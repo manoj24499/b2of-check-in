@@ -6,15 +6,15 @@ import { DOOR_X } from "./scene";
 
 /** The road runs past both edges of the drawing, so vehicles come and go out of sight. */
 const FROM = -160;
-const TO = 1180;
+const TO = 1190;
 /** Where the near lane waits, at the bus stop just past the school door, and for how long. */
-const STOP_AT = 680;
+const STOP_AT = 660;
 const WAIT = 1;
 
 /** How fast a child walks, in drawing units a second. */
 const PACE = 24;
 
-/** Clouds drifting, the balloon floating, students going into school, and traffic that stops and drives on. */
+/** Clouds drifting, students going into school, and traffic that stops and drives on. */
 export function useSceneMotion(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -27,10 +27,6 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>) {
         const loop = gsap.fromTo(cloud, { x: -420 }, { x: 1300, duration: seconds, ease: "none", repeat: -1 });
         loop.totalTime(now + ((Number(cloud.dataset.x) + 420) / 1720) * seconds);
       });
-
-      gsap.to(".balloon-body", { y: -14, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to(".balloon-body", { x: 16, rotation: 4, transformOrigin: "50% 20%", duration: 5.3, ease: "sine.inOut", yoyo: true, repeat: -1 });
-      gsap.to(".flame", { scaleY: 1.6, scaleX: 1.2, transformOrigin: "50% 0%", duration: 0.18, ease: "none", yoyo: true, repeat: -1 });
 
       gsap.utils.toArray<SVGGElement>(".student").forEach((student) => {
         const from = Number(student.dataset.from);
@@ -46,14 +42,24 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>) {
         loop.to(student, { opacity: 0, duration: 0.5 }, "-=0.5");
         loop.totalTime(now + Number(student.dataset.offset) * loop.duration());
 
-        // Arms and legs swing opposite each other for as long as the child is walking.
-        const limbs = (kind: string, side: string) => student.querySelectorAll(`.${kind}.${side}`);
-        const step = (targets: NodeListOf<Element>, angle: number) =>
-          gsap.fromTo(targets, { rotation: angle, svgOrigin: "0 0" }, { rotation: -angle, svgOrigin: "0 0", duration: 0.36, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        step(limbs("leg", "a"), 28);
-        step(limbs("leg", "b"), -28);
-        step(limbs("arm", "a"), -26);
-        step(limbs("arm", "b"), 26);
+        // One stride: the leg swings forward with the knee bent, then carries the weight back. The other side, and the
+        // arms, are half a stride apart.
+        const part = (name: string) => student.querySelector(`.${name}`)!;
+        const HALF = 0.36;
+        const pivot = { svgOrigin: "0 0" };
+        (["a", "b"] as const).forEach((side, i) => {
+          const stride = gsap.timeline({ repeat: -1, defaults: { ease: "sine.inOut", duration: HALF } });
+          stride.fromTo(part(`thigh.${side}`), { rotation: 24, ...pivot }, { rotation: -24, ...pivot });
+          stride.fromTo(part(`shin.${side}`), { rotation: 6, ...pivot }, { rotation: 52, ...pivot, duration: HALF / 2 }, 0);
+          stride.to(part(`shin.${side}`), { rotation: 2, ...pivot, duration: HALF / 2 }, HALF / 2);
+          stride.to(part(`thigh.${side}`), { rotation: 24, ...pivot }, HALF);
+          stride.to(part(`shin.${side}`), { rotation: 6, ...pivot }, HALF);
+          stride.fromTo(part(`arm.${side}`), { rotation: -22, ...pivot }, { rotation: 20, ...pivot }, 0);
+          stride.to(part(`arm.${side}`), { rotation: -22, ...pivot }, HALF);
+          stride.totalTime(i * HALF);
+        });
+        // The body rises a little as each leg passes underneath.
+        gsap.fromTo(part("bob"), { y: 0 }, { y: -1, duration: HALF / 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
       });
 
       gsap.utils.toArray<SVGGElement>(".car").forEach((car) => {
@@ -62,7 +68,7 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>) {
         // One leg of the road, with the wheels turning as far as the ground covered.
         const drive = (from: number, to: number, duration: number, ease: string) => {
           loop.fromTo(car, { x: from }, { x: to, duration, ease, immediateRender: false });
-          loop.fromTo(wheels, { rotation: 0 }, { rotation: (Math.abs(to - from) / 10) * 57.3, transformOrigin: "50% 50%", duration, ease, immediateRender: false }, "<");
+          loop.fromTo(wheels, { rotation: 0 }, { rotation: (Math.abs(to - from) / 10) * 57.3, svgOrigin: "0 0", duration, ease, immediateRender: false }, "<");
         };
         // Vehicles sharing a lane run the same loop, spaced apart, so they can never run into each other.
         if (car.dataset.lane === "stop") {

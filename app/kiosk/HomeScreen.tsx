@@ -19,7 +19,7 @@ export const PAIRED = (
 /** The first screen: check in or check out. */
 export default function HomeScreen({ appName, onPick }: { appName: string; onPick: (action: Action) => void }) {
   return (
-    <Screen appName={appName} aside={PAIRED} sky={SKY_HOME} balloon>
+    <Screen appName={appName} aside={PAIRED} sky={SKY_HOME}>
       <div className="k-home">
         <div className="rise">
           <p className="k-eyebrow">Drop-off and pick-up</p>
