@@ -1,4 +1,4 @@
-import { isAvatar } from "@/lib/avatars";
+import { toAvatar } from "@/lib/avatars";
 import { db } from "@/lib/db";
 import { maskMobile } from "@/lib/text";
 import { today } from "@/lib/time";
@@ -27,7 +27,7 @@ export async function childrenOfParent(parentId: string) {
   return children.map((c) => ({
     id: c.id,
     name: c.name,
-    avatar: isAvatar(c.avatar) ? c.avatar : null,
+    avatar: toAvatar(c.avatar),
     present: c.visits.length > 0,
     contacts: c.parents.map(({ parent }) => ({ id: parent.id, name: parent.name, hint: maskMobile(parent.mobile) })),
   }));

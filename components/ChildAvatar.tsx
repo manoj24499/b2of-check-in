@@ -22,7 +22,7 @@ export default function ChildAvatar({ childId, childName, avatar, index }: { chi
   return (
     <>
       <button type="button" className="a-avatar" aria-expanded={open} aria-label={`Choose an avatar for ${childName}`} title="Choose avatar" onClick={() => setOpen(!open)}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- a small inline drawing */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small drawing */}
         {avatar ? <img src={avatarSrc(avatar)} alt="" /> : <Face index={index} size={56} />}
       </button>
       {open && <AvatarPicker value={avatar} onChange={choose} label={`Avatar for ${childName}`} />}
