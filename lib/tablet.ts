@@ -16,8 +16,15 @@ export function newTabletToken() {
   return { token, hash: sha(token) };
 }
 
+/**
+ * KIOSK_PAIRING=off lets any browser use the check-in page without a pairing code, for client trials with made-up
+ * families. Anyone who has the address can then look up parents and children, so remove the line afterwards.
+ */
+export const pairingRequired = () => process.env.KIOSK_PAIRING !== "off";
+
 /** Is this request from a paired tablet? Tablet routes return names, so nothing else may call them. */
 export async function isPairedTablet(req: Request): Promise<boolean> {
+  if (!pairingRequired()) return true;
   const token = req.headers.get(TABLET_HEADER);
   if (!token || token.length > 200) return false;
   const found = await db.tablet.updateMany({ where: { tokenHash: sha(token) }, data: { lastUsedAt: new Date() } });

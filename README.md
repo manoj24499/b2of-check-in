@@ -19,6 +19,9 @@ npm run dev
 - Staff: `/admin`
 - Tablet: `/kiosk` (pair it once with a code from Admin, Tablets)
 
+For trials only, `KIOSK_PAIRING=off` in `.env` skips pairing (restart the app after changing it). Anyone with the address
+can then look up parents and children, so use made-up families and remove the line afterwards.
+
 ## Where things are
 
 | Folder | What's in it |

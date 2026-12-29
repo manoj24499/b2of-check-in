@@ -20,7 +20,7 @@ const STEPS = ["parent", "children", "number", "code"] as const;
 type Step = "home" | (typeof STEPS)[number] | "done";
 
 /** The parent's journey: home, name, children, contact number, code. */
-export default function KioskApp({ appName }: { appName: string }) {
+export default function KioskApp({ appName, pairing }: { appName: string; pairing: boolean }) {
   // undefined until the browser's storage has been read; null when not paired.
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [step, setStep] = useState<Step>("home");
@@ -165,7 +165,7 @@ export default function KioskApp({ appName }: { appName: string }) {
   const verb = arriving ? "Check in" : "Check out";
 
   if (token === undefined) return null;
-  if (token === null) return <PairStep appName={appName} onPaired={setToken} />;
+  if (pairing && token === null) return <PairStep appName={appName} onPaired={setToken} />;
 
   if (step === "home") {
     return (
