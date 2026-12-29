@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import Critter from "./Critter";
 import Icon from "./Icon";
 import Lockup from "./Lockup";
 import { send } from "./send";
+import { initials } from "@/lib/names";
 
 const LINKS = [
-  ["/admin", "Today", "calendar", "c0"],
-  ["/admin/history", "History", "clock", "c1"],
-  ["/admin/families", "Families", "users", "c2"],
-  ["/admin/tablets", "Tablets", "tablet", "c4"],
+  ["/admin", "Today", "calendar"],
+  ["/admin/history", "History", "clock"],
+  ["/admin/families", "Families", "users"],
+  ["/admin/tablets", "Tablets", "tablet"],
 ] as const;
 
 export default function Sidebar({ appName, adminName }: { appName: string; adminName: string }) {
@@ -22,32 +22,29 @@ export default function Sidebar({ appName, adminName }: { appName: string; admin
       <div className="a-brand">
         <Lockup appName={appName} />
       </div>
-      <nav>
-        {LINKS.map(([href, label, icon, tint]) => (
-          <Link key={href} href={href} className={tint} aria-current={pathname === href ? "page" : undefined}>
-            <span>
-              <Icon name={icon} size={18} />
-            </span>
+      <nav aria-label="Staff pages">
+        {LINKS.map(([href, label, icon]) => (
+          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+            <Icon name={icon} size={18} />
             {label}
           </Link>
         ))}
       </nav>
       <div className="a-user">
-        <Critter index={0} />
+        <b aria-hidden="true">{initials(adminName)}</b>
         <p>
           {adminName}
           <small>B2OF admin</small>
         </p>
         <button
-          className="a-btn"
+          className="a-out"
           aria-label="Sign out"
           onClick={async () => {
             await send("/api/admin/logout", "POST");
             router.replace("/admin/login");
           }}
         >
-          <Icon name="logout" size={16} />
-          <span>Sign out</span>
+          <Icon name="logout" size={18} />
         </button>
       </div>
     </aside>

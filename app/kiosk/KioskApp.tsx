@@ -234,6 +234,7 @@ export default function KioskApp({ appName }: { appName: string }) {
       appName={appName}
       key="steps"
       scene
+      step={at}
       aside={
         <div className="k-nav">
           <button className="k-btn is-small" onClick={goBack} disabled={busy}>
@@ -242,6 +243,7 @@ export default function KioskApp({ appName }: { appName: string }) {
           </button>
           {step !== "parent" && (
             <button className="k-btn is-small k-restart" onClick={reset}>
+              <Icon name="again" size={16} />
               Start again
             </button>
           )}
@@ -258,16 +260,6 @@ export default function KioskApp({ appName }: { appName: string }) {
             {panel.text}
           </p>
           <Art key={step} className="k-scene" html={SCENES[at]} />
-          <div className="k-progress">
-            <div aria-hidden="true">
-              {STEPS.map((s, i) => (
-                <i key={s} className={i <= at ? "on" : ""} />
-              ))}
-            </div>
-            <p className="mono">
-              Step {at + 1} of {STEPS.length}
-            </p>
-          </div>
         </div>
 
         {/* Keyed by step, so each screen is new and animates in. */}

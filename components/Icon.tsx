@@ -6,6 +6,7 @@ const PATHS = {
   lock: "M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
   check: "M5 13l4 4L19 7",
   back: "M19 12H5M11 6l-6 6 6 6",
+  again: "M4 12a8 8 0 1 0 3-6M4 4v5h5",
   next: "M5 12h14M13 6l6 6-6 6",
   close: "M6 6l12 12M18 6L6 18",
   erase: "M9 5h11v14H9l-6-7 6-7zM12 9l5 6M17 9l-5 6",

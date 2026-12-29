@@ -10,8 +10,8 @@ const CHOICES = [
 ] as const;
 
 export const PAIRED = (
-  <span className="mono k-paired">
-    <Icon name="shield" size={15} /> Paired tablet
+  <span className="k-paired">
+    <i aria-hidden="true" /> Tablet ready
   </span>
 );
 

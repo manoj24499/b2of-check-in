@@ -9,9 +9,22 @@
 .k-sky svg { overflow: visible; } /* clouds sail on past the drawing to the edges of wide screens */
 .k-moving { will-change: transform; contain: strict; } /* its own layer, so movement does not repaint the street */
 
-.k-header { flex: none; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 clamp(16px, 4vw, 40px); border-bottom: 1px solid rgba(17, 18, 20, 0.08); background: rgba(251, 250, 248, 0.92); }
-.k-paired { display: flex; gap: 8px; align-items: center; }
-.k-paired .icon { color: var(--orange); }
+/* The header floats over the scene as a rounded bar: logos, the steps, then the buttons. */
+.k-header { flex: none; height: 72px; margin: 12px clamp(10px, 1.6vw, 20px) 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 clamp(16px, 2.4vw, 28px); border-radius: 999px; }
+.k-header > .k-paired { margin-right: 14px; }
+.k-paired { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; color: #1f7430; }
+.k-paired i { width: 10px; height: 10px; border-radius: 999px; background: #2fb457; box-shadow: 0 0 0 4px #d5f3d9; }
+
+.k-steps { display: flex; gap: 4px; margin: 0; padding: 5px; list-style: none; border-radius: 999px; background: #f2f3f6; }
+.k-steps li { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #5a606e; }
+.k-steps b { display: grid; place-items: center; width: 18px; font-size: 12px; }
+.k-steps li.done { background: #d5f3d9; color: #1f7430; }
+.k-steps li.now { background: var(--orange); color: var(--ink); }
+/* Less room: only the current step keeps its name. */
+@media (max-width: 1199px) {
+  .k-steps li { padding: 0 10px; }
+  .k-steps li:not(.now) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 .k-eyebrow { display: flex; align-items: center; gap: 14px; font-family: var(--mono), monospace; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange-deep); }
 .k-eyebrow::before { content: ""; width: 38px; height: 1.5px; background: var(--orange); }
@@ -50,11 +63,6 @@
 .k-panel h1 { margin-top: 18px; font-size: clamp(28px, 5vh, 40px); }
 .k-scene { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .k-scene svg { width: 280px; max-width: 100%; height: 220px; max-height: 100%; }
-.k-progress { flex: none; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.k-progress div { display: flex; gap: 6px; }
-.k-progress i { flex: 1; height: 4px; border-radius: 4px; background: rgba(17, 18, 20, 0.1); }
-.k-progress i.on { background: var(--orange); }
-.k-progress p { margin-top: 10px; }
 .k-body { min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: clamp(14px, 5vh, 40px) clamp(16px, 4vw, 40px); }
 
 .k-error, .k-note { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); font-size: 15px; }
@@ -128,7 +136,7 @@ div.k-field .icon { color: #8a8e99; }
 /* Upright tablets and phones: one column, kept short enough to fit without scrolling. */
 @media (max-width: 760px), (orientation: portrait) {
   .k-screen { height: auto; min-height: 100dvh; }
-  .k-header { height: clamp(56px, 8vh, 76px); }
+  .k-header { height: clamp(56px, 8vh, 72px); }
   .k-home { grid-template-columns: minmax(0, 1fr); align-content: center; gap: clamp(14px, 2.5vh, 32px); padding-top: 14px; padding-bottom: clamp(56px, 12vh, 180px); }
   .k-home h1 { margin-top: clamp(10px, 2vh, 28px); font-size: clamp(34px, min(11vw, 7vh), 80px); }
   .k-home .k-lead { margin-top: clamp(10px, 2vh, 30px); font-size: clamp(15px, 2vh, 19px); }
@@ -142,8 +150,6 @@ div.k-field .icon { color: #8a8e99; }
   .k-panel h1 { margin-top: 8px; font-size: clamp(26px, 4.4vh, 52px); }
   .k-panel .k-lead { margin-top: 6px; font-size: 15px; }
   .k-scene { display: none; }
-  .k-progress { margin-top: 10px; padding: 0; border: 0; background: none; }
-  .k-progress p { display: none; }
   .k-body { overflow: visible; padding-top: 12px; padding-bottom: 16px; gap: 10px; }
   .k-field { min-height: 56px; }
   .k-main { min-height: 58px; }
@@ -182,8 +188,6 @@ div.k-field .icon { color: #8a8e99; }
   .k-panel .k-lead { margin-top: 12px; font-size: clamp(15px, 1.4vh, 18px); }
   .k-scene { display: flex; flex: none; width: 100%; height: 19vh; margin-top: 1vh; }
   .k-scene svg { width: 100%; height: 100%; }
-  .k-progress { width: min(360px, 100%); margin-top: 1.5vh; }
-  .k-progress i { height: 6px; }
 
   .k-body { width: 100%; max-width: 780px; margin: 0 auto; padding: 2.5vh 6vw 3vh; gap: 16px; }
   .k-body > .k-cards:first-child, .k-body > .k-error + .k-cards, .k-body > .k-number { margin-top: auto; }
@@ -266,7 +270,9 @@ div.k-field .icon { color: #8a8e99; }
 
 /* ---------- Lifelike surfaces: light from above, soft depth and frosted glass. Movement is in useKioskMotion.ts. ---------- */
 .k-screen.has-scene { background: linear-gradient(#8cc4f2, #c3e2fb 34%, #ecf6fd 58%, #ffe9c7); }
-.k-header { background: rgba(255, 255, 255, 0.97); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -22px rgba(20, 40, 70, 0.45); }
+.k-header { background: #fff; box-shadow: 0 16px 30px -18px rgba(20, 40, 70, 0.55); }
+.k-header .k-btn { height: 48px; border: 0; border-radius: 999px; background: #f2f3f6; box-shadow: none; }
+.k-header .k-btn.k-restart { background: var(--ink); color: #fff; }
 .k-line { display: block; }
 
 .k-btn { background: linear-gradient(180deg, #fff, #eef0f4); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(20, 30, 50, 0.08), 0 2px 3px rgba(20, 30, 50, 0.1), 0 12px 22px -14px rgba(20, 30, 50, 0.45); }
@@ -285,9 +291,6 @@ div.k-field .icon { color: #8a8e99; }
 .k-choice:hover::after, .k-pick:hover:not(:disabled)::after { opacity: 1; }
 
 .k-panel { border-right-color: rgba(255, 255, 255, 0.8); background: linear-gradient(90deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25)); }
-.k-progress { border-color: #fff; background: rgba(255, 255, 255, 0.75); box-shadow: 0 14px 26px -18px rgba(20, 30, 50, 0.45); }
-.k-progress i { box-shadow: inset 0 1px 2px rgba(20, 30, 50, 0.18); }
-.k-progress i.on { background: linear-gradient(180deg, #ff8a33, #e05a00); }
 .k-scene svg { overflow: visible; }
 
 .k-pick { position: relative; border-width: 1px; border-color: #fff; background: linear-gradient(180deg, #fff, #f3f5f9); box-shadow: inset 0 1px 0 #fff, 0 3px 6px rgba(20, 30, 50, 0.08), 0 26px 40px -24px rgba(20, 30, 50, 0.55); }
@@ -313,3 +316,15 @@ div.k-field .icon { color: #8a8e99; }
 .k-medal img { width: 100%; height: 100%; border-radius: inherit; }
 /* No flash of a scrollbar while the cards rise into place. */
 .k-cards.is-row { overflow-y: hidden; }
+
+/* Narrow and upright screens: the steps take a second line inside the bar. Kept last, so it wins over the sizes above. */
+@media (max-width: 900px) {
+  .k-header { flex-wrap: wrap; align-content: center; row-gap: 8px; }
+  .k-header:has(.k-steps) { height: auto; padding-block: 10px; border-radius: 30px; }
+  .k-steps { order: 3; flex: 1 0 100%; justify-content: center; }
+}
+@media (max-width: 520px) {
+  .k-header { padding-left: 16px; }
+  .k-header .lockup { gap: 10px; }
+  .k-steps li { height: 32px; }
+}

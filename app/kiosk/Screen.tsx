@@ -7,9 +7,12 @@ import { SKY } from "@/components/kioskArt";
 import { CLOUDS, TOWN, TRAFFIC } from "@/components/scene";
 import { useKioskMotion } from "@/components/useKioskMotion";
 import { useSceneMotion } from "@/components/useSceneMotion";
+import Steps from "./Steps";
 
 type Props = {
   appName: string;
+  /** The step shown in the middle of the header, counted from 0; none on the home and last screens. */
+  step?: number;
   /** Right-hand side of the header. */
   aside?: React.ReactNode;
   /** The street behind the screen; without it the screen is a plain dotted page. */
@@ -18,7 +21,7 @@ type Props = {
 };
 
 /** The frame shared by every tablet screen: header, then the school-day scene behind the content. */
-export default function Screen({ appName, aside, scene, children }: Props) {
+export default function Screen({ appName, step, aside, scene, children }: Props) {
   const root = useRef<HTMLElement>(null);
   useSceneMotion(root);
   useKioskMotion(root);
@@ -34,6 +37,7 @@ export default function Screen({ appName, aside, scene, children }: Props) {
       )}
       <header className="k-header">
         <Lockup appName={appName} />
+        {step !== undefined && <Steps at={step} />}
         {aside}
       </header>
       {children}
