@@ -9,8 +9,8 @@ type Entrance = [selector: string, from: gsap.TweenVars, delay: number, stagger?
 const ENTRANCES: Entrance[] = [
   [".k-header", { yPercent: -100 }, 0],
   [".k-eyebrow", { x: -24, autoAlpha: 0 }, 0.05],
-  [".k-line", { yPercent: 70, autoAlpha: 0, filter: "blur(8px)" }, 0.12, 0.1],
-  [".k-panel h1, .k-done h1", { y: 26, autoAlpha: 0, filter: "blur(8px)" }, 0.1],
+  [".k-line", { yPercent: 70, autoAlpha: 0 }, 0.12, 0.1],
+  [".k-panel h1, .k-done h1", { y: 26, autoAlpha: 0 }, 0.1],
   [".k-lead, .k-wish", { y: 14, autoAlpha: 0 }, 0.28],
   [".k-choice", { y: 60, rotationX: -35, transformPerspective: 900, autoAlpha: 0 }, 0.2, 0.14],
   [".k-field", { scaleX: 0.85, autoAlpha: 0 }, 0.15],
@@ -43,15 +43,17 @@ function arrive(node: Element) {
     const found = within(node, selector);
     if (found.length) run(found);
   };
-  move(".rays", (el) => gsap.to(el, { rotation: 360, svgOrigin: "0 0", duration: 60, ease: "none", repeat: -1 }));
-  move(".glow", (el) => gsap.to(el, { scale: 1.12, opacity: 0.8, svgOrigin: "0 0", duration: 3.5, ...loop }));
+  // The sun, trees and flag sit in the still drawings, so moving them redraws those too: not on tablets and phones.
+  const lite = window.matchMedia("(pointer: coarse)").matches;
+  if (!lite) move(".rays", (el) => gsap.to(el, { rotation: 360, svgOrigin: "0 0", duration: 60, ease: "none", repeat: -1 }));
+  if (!lite) move(".glow", (el) => gsap.to(el, { scale: 1.12, opacity: 0.8, svgOrigin: "0 0", duration: 3.5, ...loop }));
   move(".float", (el) => gsap.fromTo(el, { y: 4 }, { y: -7, duration: 2.6, ...loop }));
   move(".swing", (el) => gsap.fromTo(el, { rotation: -2.5 }, { rotation: 2.5, transformOrigin: "50% 0%", duration: 1.8, stagger: 0.4, ...loop }));
   move(".door", (el) => gsap.to(el, { scaleX: 0.34, skewY: -7, transformOrigin: "0% 100%", duration: 1.6, delay: 0.7, repeatDelay: 1.4, ...loop }));
   move(".ping", (el) => gsap.fromTo(el, { scale: 0.7, opacity: 0.8 }, { scale: 1.6, opacity: 0, transformOrigin: "50% 50%", duration: 2.4, ease: "power1.out", stagger: { each: 1.2, repeat: -1 } }));
   move(".dot", (el) => gsap.fromTo(el, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.25, delay: 0.8, stagger: 0.18, ease: "back.out(3)", repeat: -1, repeatDelay: 1.6 }));
-  move(".sway", (el) => gsap.fromTo(el, { rotation: -3 }, { rotation: 3, transformOrigin: "50% 100%", duration: 3.2, stagger: 0.35, ...loop }));
-  move(".flag", (el) => gsap.to(el, { skewY: 7, scaleX: 0.86, transformOrigin: "0% 50%", duration: 1.1, ...loop }));
+  if (!lite) move(".sway", (el) => gsap.fromTo(el, { rotation: -3 }, { rotation: 3, transformOrigin: "50% 100%", duration: 3.2, stagger: 0.35, ...loop }));
+  if (!lite) move(".flag", (el) => gsap.to(el, { skewY: 7, scaleX: 0.86, transformOrigin: "0% 50%", duration: 1.1, ...loop }));
 
   move(".k-done", ([done]) => celebrate(done as HTMLElement));
 }

@@ -21,6 +21,16 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>) {
     // Every screen reads the same clock, so nothing jumps back when the parent moves to the next step.
     const now = performance.now() / 1000;
 
+    // Tablets and phones draw more slowly, so they get about half the children and passing traffic.
+    const lite = window.matchMedia("(pointer: coarse)").matches;
+    /** The ones to animate; on a tablet, every second one is taken off the street. */
+    const some = (selector: string) =>
+      gsap.utils.toArray<SVGGElement>(selector).filter((part, i) => {
+        const keep = !lite || i % 2 === 0;
+        if (!keep) part.style.display = "none";
+        return keep;
+      });
+
     const context = gsap.context(() => {
       gsap.utils.toArray<SVGGElement>(".cloud").forEach((cloud) => {
         const seconds = Number(cloud.dataset.seconds);
@@ -28,7 +38,7 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>) {
         loop.totalTime(now + ((Number(cloud.dataset.x) + 420) / 1720) * seconds);
       });
 
-      gsap.utils.toArray<SVGGElement>(".student").forEach((student) => {
+      some(".student").forEach((student) => {
         const from = Number(student.dataset.from);
         const walking = Math.abs(DOOR_X - from) / PACE;
         // Read from its own attribute: once GSAP has moved the child, it rewrites the transform.
@@ -62,7 +72,8 @@ export function useSceneMotion(root: RefObject<HTMLElement | null>) {
         gsap.fromTo(part("bob"), { y: 0 }, { y: -1, duration: HALF / 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
       });
 
-      gsap.utils.toArray<SVGGElement>(".car").forEach((car) => {
+      // Both vehicles that stop at the school stay.
+      [...some('.car[data-lane="pass"]'), ...gsap.utils.toArray<SVGGElement>('.car[data-lane="stop"]')].forEach((car) => {
         const wheels = car.querySelectorAll(".wheel-hub");
         const loop = gsap.timeline({ repeat: -1 });
         // One leg of the road, with the wheels turning as far as the ground covered.

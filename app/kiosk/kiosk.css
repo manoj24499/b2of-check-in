@@ -7,6 +7,7 @@
 .k-ground { bottom: 0; height: max(288px, 20.5vw); }
 .k-sky svg, .k-ground svg { display: block; width: 100%; height: 100%; }
 .k-sky svg { overflow: visible; } /* clouds sail on past the drawing to the edges of wide screens */
+.k-moving { will-change: transform; contain: strict; } /* its own layer, so movement does not repaint the street */
 
 .k-header { flex: none; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 clamp(16px, 4vw, 40px); border-bottom: 1px solid rgba(17, 18, 20, 0.08); background: rgba(251, 250, 248, 0.92); }
 .k-paired { display: flex; gap: 8px; align-items: center; }
@@ -265,7 +266,7 @@ div.k-field .icon { color: #8a8e99; }
 
 /* ---------- Lifelike surfaces: light from above, soft depth and frosted glass. Movement is in useKioskMotion.ts. ---------- */
 .k-screen.has-scene { background: linear-gradient(#8cc4f2, #c3e2fb 34%, #ecf6fd 58%, #ffe9c7); }
-.k-header { background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -22px rgba(20, 40, 70, 0.45); }
+.k-header { background: rgba(255, 255, 255, 0.97); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -22px rgba(20, 40, 70, 0.45); }
 .k-line { display: block; }
 
 .k-btn { background: linear-gradient(180deg, #fff, #eef0f4); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(20, 30, 50, 0.08), 0 2px 3px rgba(20, 30, 50, 0.1), 0 12px 22px -14px rgba(20, 30, 50, 0.45); }

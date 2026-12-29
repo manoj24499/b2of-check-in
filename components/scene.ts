@@ -1,6 +1,7 @@
 /**
  * The check-in tablet's street: clouds, the town and its traffic.
- * Plain SVG strings; useSceneMotion.ts moves the parts marked cloud, student and car.
+ * Plain SVG strings; useSceneMotion.ts moves the parts marked cloud, student and car. Keep the moving ones (CLOUDS,
+ * TRAFFIC) apart from the still ones, or every frame redraws the whole street.
  */
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -411,7 +412,10 @@ export const TOWN =
   range(5)
     .map((i) => `<rect x="760" y="${729 + i * 8}" width="30" height="4" fill="#fff" opacity=".85"/>`)
     .join("") +
-  busStop(752) +
+  busStop(752);
+
+/** Everything on the street that moves. Kept in a drawing of its own, so the still town isn't redrawn with it. */
+export const TRAFFIC =
   STUDENTS +
   vehicle("pass", 0.05, 190, 0.7, scooter) +
   vehicle("pass", 0.3, 420, 1.1, van) +

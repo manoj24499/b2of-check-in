@@ -26,15 +26,17 @@ export async function POST(req: Request) {
   }
 
 
-  const children = await childrenOfParent(parentId);
+  // Read together, so the parent waits for one trip to the database rather than two.
+  const [children, contact] = await Promise.all([
+    childrenOfParent(parentId),
+    // The code only goes to a saved number, and only to a contact of every child picked.
+    db.parent.findFirst({
+      where: { id: contactId, active: true, AND: childIds.map((childId) => ({ children: { some: { childId } } })) },
+      select: { mobile: true },
+    }),
+  ]);
   const eligible = new Set(children.filter((c) => c.present === (action === "CHECK_OUT")).map((c) => c.id));
   if (!childIds.every((id) => eligible.has(id))) return fail("The list has changed. Please start again.", 409);
-
-  // The code only goes to a saved number, and only to a contact of every child picked.
-  const contact = await db.parent.findFirst({
-    where: { id: contactId, active: true, AND: childIds.map((childId) => ({ children: { some: { childId } } })) },
-    select: { mobile: true },
-  });
   if (!contact) return fail("That number isn't saved for these children. Please start again.", 409);
 
   // The visit is recorded under the contact who receives the code.

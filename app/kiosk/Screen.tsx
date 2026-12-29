@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Art from "@/components/Art";
 import Lockup from "@/components/Lockup";
 import { SKY } from "@/components/kioskArt";
-import { CLOUDS, TOWN } from "@/components/scene";
+import { CLOUDS, TOWN, TRAFFIC } from "@/components/scene";
 import { useKioskMotion } from "@/components/useKioskMotion";
 import { useSceneMotion } from "@/components/useSceneMotion";
 
@@ -26,8 +26,10 @@ export default function Screen({ appName, aside, scene, children }: Props) {
     <main ref={root} className={`k-screen ${scene ? "has-scene" : ""}`}>
       {scene && (
         <>
-          <Art className="k-sky" html={`<svg viewBox="0 0 1024 768" preserveAspectRatio="xMidYMin meet">${SKY}${CLOUDS}</svg>`} />
+          <Art className="k-sky" html={`<svg viewBox="0 0 1024 768" preserveAspectRatio="xMidYMin meet">${SKY}</svg>`} />
+          <Art className="k-sky k-moving" html={`<svg viewBox="0 0 1024 768" preserveAspectRatio="xMidYMin meet">${CLOUDS}</svg>`} />
           <Art className="k-ground" html={`<svg viewBox="0 480 1024 288" preserveAspectRatio="xMidYMax slice">${TOWN}</svg>`} />
+          <Art className="k-ground k-moving" html={`<svg viewBox="0 480 1024 288" preserveAspectRatio="xMidYMax slice">${TRAFFIC}</svg>`} />
         </>
       )}
       <header className="k-header">
