@@ -156,16 +156,14 @@ div.k-field .icon { color: #8a8e99; }
   .k-code span { height: clamp(46px, 7vh, 76px); }
   .k-pad { gap: 8px; }
   .k-pad button { min-height: clamp(42px, 6.4vh, 64px); }
-  .k-header .lockup-trawos svg { height: 20px; }
-  .k-header .lockup img { height: 30px; }
+  .k-header .lockup { --logo: 92px; }
   .k-paired { display: none; }
 }
 
 /* Upright tablets have room to spare: make everything bigger and fill the screen. */
 @media (orientation: portrait) and (min-width: 600px) and (min-height: 900px) {
   .k-header { height: 92px; }
-  .k-header .lockup-trawos svg { height: 26px; }
-  .k-header .lockup img { height: 40px; }
+  .k-header .lockup { --logo: 122px; }
   .k-header .k-btn.is-small { height: 52px; padding: 0 22px; font-size: 16px; }
   .k-paired { display: flex; }
   .k-eyebrow { font-size: 12px; }
@@ -325,6 +323,6 @@ div.k-field .icon { color: #8a8e99; }
 }
 @media (max-width: 520px) {
   .k-header { padding-left: 16px; }
-  .k-header .lockup { gap: 10px; }
+  .k-header .lockup { --logo: 86px; gap: 10px; }
   .k-steps li { height: 32px; }
 }

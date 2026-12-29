@@ -26,10 +26,11 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .mono { font-family: var(--mono), ui-monospace, monospace; font-size: 12px; letter-spacing: 0.02em; color: var(--muted); }
 .avatar { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; background: var(--orange-tint); color: var(--orange-deep); font-size: 12px; font-weight: 600; }
 
-.lockup { display: inline-flex; align-items: center; gap: 16px; }
-.lockup-trawos svg { display: block; height: 26px; width: auto; }
+/* Both logos are drawn to the same width, so neither looks bigger than the other. Change --logo to resize the pair. */
+.lockup { --logo: 104px; display: inline-flex; align-items: center; gap: 14px; }
+.lockup-trawos svg { display: block; width: var(--logo); height: auto; }
 .lockup i { width: 1px; height: 34px; background: rgba(17, 18, 20, 0.18); }
-.lockup img { height: 38px; width: auto; display: block; mix-blend-mode: multiply; }
+.lockup img { width: var(--logo); height: auto; display: block; mix-blend-mode: multiply; }
 
 .rise { animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes rise { from { opacity: 0; translate: 0 12px; } }
