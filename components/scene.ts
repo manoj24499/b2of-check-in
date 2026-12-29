@@ -8,17 +8,16 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 /* ---------- sky ---------- */
 
-const cloud = (x: number, y: number, scale: number, seconds: number) =>
-  `<g class="cloud" data-x="${x}" data-seconds="${seconds}" transform="translate(${x} 0)"><g transform="translate(0 ${y}) scale(${scale})">` +
-  `<path d="M18 52C2 52-3 30 13 26C10 10 30 2 42 12C48-8 82-10 90 12C104 2 124 14 118 28C136 28 138 52 118 52Z" fill="url(#cloudFill)"/>` +
-  `<path d="M24 46C44 52 92 52 114 44" stroke="#cfe6fb" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></g></g>`;
+// The clouds are painted pictures in public/clouds: soft edges and shading would cost too much to draw on every frame.
+const cloud = (x: number, y: number, scale: number, seconds: number, shape: "a" | "b") =>
+  `<g class="cloud" data-x="${x}" data-seconds="${seconds}" transform="translate(${x} 0)">` +
+  `<image href="/clouds/cloud-${shape}.webp" y="${y}" width="${240 * scale}" height="${120 * scale}"/></g>`;
 
 export const CLOUDS =
-  `<defs><linearGradient id="cloudFill" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#dcedfc"/></linearGradient></defs>` +
-  cloud(40, 96, 0.95, 70) +
-  cloud(320, 128, 0.6, 105) +
-  cloud(610, 88, 1.1, 60) +
-  cloud(830, 236, 0.75, 85);
+  cloud(20, 4, 1, 70, "a") +
+  cloud(330, 34, 0.65, 105, "b") +
+  cloud(590, 0, 1.15, 60, "b") +
+  cloud(820, 150, 0.8, 85, "a");
 
 /* ---------- town ---------- */
 

@@ -7,6 +7,9 @@
 .k-ground { bottom: 0; height: max(288px, 20.5vw); }
 .k-sky svg, .k-ground svg { display: block; width: 100%; height: 100%; }
 .k-sky svg { overflow: visible; } /* clouds sail on past the drawing to the edges of wide screens */
+/* The clouds start below the header bar, whatever its height, so none hides behind it. */
+.k-screen { --sky-top: 92px; }
+.k-sky.k-moving { top: var(--sky-top); }
 .k-moving { will-change: transform; contain: strict; } /* its own layer, so movement does not repaint the street */
 
 /* The header floats over the scene as a rounded bar: logos, the steps, then the buttons. */
@@ -325,4 +328,11 @@ div.k-field .icon { color: #8a8e99; }
   .k-header { padding-left: 16px; }
   .k-header .lockup { --logo: 86px; gap: 10px; }
   .k-steps li { height: 32px; }
+}
+
+/* Where the clouds start under the taller headers, and larger clouds on narrow screens. */
+@media (orientation: portrait) and (min-width: 600px) and (min-height: 900px) { .k-screen { --sky-top: 112px; } }
+@media (max-width: 900px) {
+  .k-screen:has(.k-steps) { --sky-top: 150px; }
+  .k-sky.k-moving svg { width: 200%; margin-left: -50%; }
 }
