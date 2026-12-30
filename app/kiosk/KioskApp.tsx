@@ -259,7 +259,7 @@ export default function KioskApp({ appName, pairing }: { appName: string; pairin
           <p key={`text-${step}`} className="k-lead">
             {panel.text}
           </p>
-          <Art key={step} className="k-scene" html={SCENES[at]} />
+          {step !== "number" && <Art key={step} className="k-scene" html={SCENES[at]} />}
         </div>
 
         {/* Keyed by step, so each screen is new and animates in. */}
