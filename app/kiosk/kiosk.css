@@ -396,7 +396,15 @@ div.k-field .icon { color: #8a8e99; }
   .k-flow:has(.k-body > .k-cards:not(.is-row)) .k-panel > .k-scene { order: 2; width: 100%; margin-top: 2vh; }
   .k-flow:has(.k-body > .k-cards:not(.is-row)) .k-body > .k-main { order: 3; margin-top: auto; margin-bottom: 3vh; }
 }
-/* "Let's go" is see-through, so the street stays in view behind it. No blur: it is costly while the street moves. */
-.k-flow:has(.k-stage) .k-main { background: rgba(255, 255, 255, 0.22); border: 2px solid var(--ink); color: var(--ink); box-shadow: none; text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
-.k-flow:has(.k-stage) .k-main:disabled { background: rgba(255, 255, 255, 0.14); border-color: rgba(17, 18, 20, 0.35); color: rgba(17, 18, 20, 0.6); }
-.k-flow:has(.k-stage) .k-main:disabled .k-chip { opacity: 0.5; }
+/* The continue buttons are tinted panes: easy to spot, with the street still showing through. No blur: it is costly while the street moves. */
+.k-flow .k-main { background: rgba(240, 100, 0, 0.8); border: 3px solid #fff; color: var(--ink); font-weight: 700; box-shadow: 0 0 0 2px var(--orange), 0 14px 28px -10px rgba(168, 67, 0, 0.7); }
+.k-flow .k-main .k-chip { background: var(--ink); color: #fff; }
+.k-flow .k-main:disabled { background: rgba(255, 255, 255, 0.75); color: #5a606e; box-shadow: 0 0 0 2px rgba(17, 18, 20, 0.3); }
+.k-flow .k-main:disabled .k-chip { opacity: 0.4; }
+/* Narrow screens: the bar grows when the buttons wrap under the logos. */
+@media (max-width: 900px) {
+  .k-header { height: auto; min-height: 72px; padding-block: 10px; border-radius: 36px; }
+}
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 900px) and (min-height: 900px) {
+  .k-header { min-height: 92px; }
+}
