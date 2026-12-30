@@ -396,3 +396,7 @@ div.k-field .icon { color: #8a8e99; }
   .k-flow:has(.k-body > .k-cards:not(.is-row)) .k-panel > .k-scene { order: 2; width: 100%; margin-top: 2vh; }
   .k-flow:has(.k-body > .k-cards:not(.is-row)) .k-body > .k-main { order: 3; margin-top: auto; margin-bottom: 3vh; }
 }
+/* "Let's go" is see-through, so the street stays in view behind it. No blur: it is costly while the street moves. */
+.k-flow:has(.k-stage) .k-main { background: rgba(255, 255, 255, 0.22); border: 2px solid var(--ink); color: var(--ink); box-shadow: none; text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
+.k-flow:has(.k-stage) .k-main:disabled { background: rgba(255, 255, 255, 0.14); border-color: rgba(17, 18, 20, 0.35); color: rgba(17, 18, 20, 0.6); }
+.k-flow:has(.k-stage) .k-main:disabled .k-chip { opacity: 0.5; }
