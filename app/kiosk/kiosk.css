@@ -385,18 +385,18 @@ div.k-field .icon { color: #8a8e99; }
 .k-cards.is-row.is-kids li .k-pick-tag { padding: 3px 10px; font-size: 12px; }
 .k-cards.is-row.is-kids li .k-pick-mark { top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 9px; }
 .k-flow:has(.k-stage) .k-scene { display: none; }
-.k-stage { flex: 1 0 auto; min-height: var(--kid); display: flex; flex-direction: column; justify-content: center; --kid: clamp(170px, 25vh, 310px); }
+.k-stage { flex: 1 0 auto; min-height: var(--kid); display: flex; flex-direction: column; justify-content: center; --kid: clamp(140px, 20vh, 250px); }
 /* As wide as the screen, so they can run in from one edge and off the other; no top, so it stays at the stage. */
 .k-runners { position: absolute; left: 0; right: 0; height: var(--kid); margin-top: -7vh; overflow-x: clip; pointer-events: none; }
 .k-runners canvas { display: block; width: 100%; height: 100%; }
 /* A white bubble pointing down at its child, with their initial in the colour of their card. */
-.k-runner-name { --deep: #c25000; position: absolute; left: 0; top: 0; visibility: hidden; display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 4px 13px 4px 4px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1; filter: drop-shadow(0 5px 8px rgba(20, 30, 50, 0.22)); }
+.k-runner-name { --deep: #c25000; position: absolute; left: 0; top: 0; visibility: hidden; display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 4px 13px 4px 4px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1; box-shadow: 0 5px 12px rgba(20, 30, 50, 0.2); }
 .k-runner-name::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #fff; }
 .k-runner-name b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--deep); color: #fff; font-size: 12px; }
 .k-runner-name span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
 .k-runner-name.is-1 { --deep: #4b56c9; } .k-runner-name.is-2 { --deep: #2a8f3a; } .k-runner-name.is-3 { --deep: #c2417a; }
 .k-runner-name.is-4 { --deep: #1578b5; } .k-runner-name.is-5 { --deep: #b07800; }
-@media (max-width: 600px) { .k-stage { --kid: clamp(130px, 18vh, 230px); } .k-runners { margin-top: -2.5vh; } }
+@media (max-width: 600px) { .k-stage { --kid: clamp(112px, 15vh, 190px); } .k-runners { margin-top: -2.5vh; } }
 /* On a wide screen the school in the street drawing sits right behind the children, so it steps back on this step. */
 @media (orientation: landscape) { .k-screen:has(.k-stage) .k-ground { opacity: 0.22; } }
 /* Upright tablets, on the name and number screens: what to tap comes right under the title, and the animation follows it. */

@@ -6,22 +6,23 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), PI=Math.PI;
 let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 const tex=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;};
 const weave=(base,a,b,rx,ry)=>{const t=tex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){g.fillStyle=rnd()<.5?a:b;g.globalAlpha=.13;g.fillRect(rnd()*w,rnd()*h,1.5,rnd()<.5?4:1.5);}});t.repeat.set(rx,ry);return t;};
-const cloth=(color,map)=>new THREE.MeshPhysicalMaterial({color:map?0xffffff:color,...(map&&{map}),roughness:.88,sheen:.35,sheenRoughness:.8,sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),.45)});
-const std=(color,roughness=.6,extra={})=>new THREE.MeshPhysicalMaterial({color,roughness,...extra});
+const cloth=(color,map)=>new THREE.MeshStandardMaterial({color:map?0xffffff:color,...(map&&{map}),roughness:.86});
+const std=(color,roughness=.6,{sheen,sheenColor,sheenRoughness,clearcoat,clearcoatRoughness,specularIntensity,...extra}={})=>new THREE.MeshStandardMaterial({color,roughness,...extra});
 
 function add(parent,geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 const joint=(parent,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;};
-const ball=(p,r,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=add(p,new THREE.SphereGeometry(r,32,24),mat,x,y,z);m.scale.set(sx,sy,sz);return m;};
+const ball=(p,r,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=add(p,new THREE.SphereGeometry(r,18,12),mat,x,y,z);m.scale.set(sx,sy,sz);return m;};
 /** A smooth shape turned around the vertical axis; `rows` are [height, radius]. Folds ripple the surface like cloth. */
 function lathe(rows,folds=0,seg=48){
   const curve=new THREE.SplineCurve(rows.map(([y,r])=>new THREE.Vector2(r,y)).sort((a,b)=>a.y-b.y));
-  const g=new THREE.LatheGeometry(curve.getPoints(40),seg);
+  const g=new THREE.LatheGeometry(curve.getPoints(24),Math.ceil(seg*.5));
   if(folds){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z);
     const k=1+folds*(Math.sin(y*95+Math.sin(a*3)*2.2)*.6+Math.sin(a*7+y*40)*.4);p.setXYZ(i,x*k,y,z*k);}g.computeVertexNormals();}
   return g;
@@ -35,10 +36,10 @@ function bendy(upper,lower,L1,L2,radii,mat,folds){
   const top=radii[0], end=radii[n];
   for(let i=6;i>=1;i--){const a=i/6*PI/2; pts.push(new THREE.Vector2(Math.max(.0001,top*Math.cos(a)),top*Math.sin(a)));}
   const curve=new THREE.SplineCurve(radii.map((r,i)=>new THREE.Vector2(i/n,r)));
-  for(let i=0;i<=60;i++){const q=curve.getPoint(i/60); pts.push(new THREE.Vector2(q.y,-total*i/60));}
+  for(let i=0;i<=32;i++){const q=curve.getPoint(i/32); pts.push(new THREE.Vector2(q.y,-total*i/32));}
   for(let i=1;i<=6;i++){const a=i/6*PI/2; pts.push(new THREE.Vector2(Math.max(.0001,end*Math.cos(a)),-total-end*.6*Math.sin(a)));}
   pts.reverse();
-  const g=new THREE.LatheGeometry(pts,40); const at=g.attributes.position, idx=[], wt=[];
+  const g=new THREE.LatheGeometry(pts,20); const at=g.attributes.position, idx=[], wt=[];
   for(let i=0;i<at.count;i++){
     let x=at.getX(i), y=at.getY(i), z=at.getZ(i); const a=Math.atan2(x,z);
     const near=Math.exp(-Math.pow((y+L1)/.045,2)), k=1+folds*(Math.sin(y*95+Math.sin(a*3)*2.2)*.6+Math.sin(a*7+y*40)*.4)*(1+1.5*near);
@@ -53,7 +54,7 @@ function bendy(upper,lower,L1,L2,radii,mat,folds){
   return m;
 }
 function shortLeg(hips,thigh,s,mat){
-  const R=40, C=72, pos=[], nor=[], uv=[], sk=[], wt=[], index=[];
+  const R=22, C=32, pos=[], nor=[], uv=[], sk=[], wt=[], index=[];
   for(let j=0;j<=R;j++){ const v=j/R, t=THREE.MathUtils.smoothstep(v,.12,.66), y=THREE.MathUtils.lerp(.074,-.142,v);
     const A=.101-.004*(1-t), B=.089, r=THREE.MathUtils.lerp(.066,.058,v), w=THREE.MathUtils.smoothstep(v,.2,.75);
     for(let i=0;i<=C;i++){ const f=i/C*PI*2, dx=Math.cos(f), dz=Math.sin(f);
@@ -81,14 +82,14 @@ function sheet(R,C,at,mat){ const pos=[],uv=[],index=[];
   for(let j=0;j<R;j++) for(let i=0;i<C;i++){const a=j*(C+1)+i,b=a+C+1; index.push(a,a+1,b,a+1,b+1,b);}
   const g=new THREE.BufferGeometry(); g.setIndex(index); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2)); g.computeVertexNormals();
   const m=mat.clone(); m.side=THREE.DoubleSide; return [g,m]; }
-const patch=(foot,mat,z0,z1,from,to,out)=>add(foot,...sheet(30,24,(v,u)=>{const z=z0+(z1-z0)*v, a=from(v); return onShoe(z,a+(to(v)-a)*u,out);},mat),0,0,0);
-const slab=(foot,mat,lo,hi,out)=>add(foot,...sheet(60,48,(v,u)=>{const z=-.0455+.14*v, f=u*PI*2, c=Math.cos(f), s=Math.sin(f);
+const patch=(foot,mat,z0,z1,from,to,out)=>add(foot,...sheet(14,10,(v,u)=>{const z=z0+(z1-z0)*v, a=from(v); return onShoe(z,a+(to(v)-a)*u,out);},mat),0,0,0);
+const slab=(foot,mat,lo,hi,out)=>add(foot,...sheet(28,24,(v,u)=>{const z=-.0455+.14*v, f=u*PI*2, c=Math.cos(f), s=Math.sin(f);
   const w=shoeAt(THREE.MathUtils.clamp(z,-.043,.0915))[0]+out, end=Math.sqrt(Math.min(1,v*11,(1-v)*11));
   return V(Math.sign(c)*Math.abs(c)**.4*w*end,(lo+hi)/2+Math.sign(s)*Math.abs(s)**.4*(hi-lo)/2+spring(z),z);},mat),0,0,0);
 function sneaker(foot,accent,white){
   const mesh=cloth(0xf2f0ea), suede=std(0xc4c2bd,.95), leather=std(accent.color.getHex(),.62), lace=std(0xfbfaf6,.8), stitch=std(0x8f8d89,.9), gum=std(0x6f5a48,.9), foam=std(0xf6f4ee,.72);
   const k=v=>()=>v, ease=(e0,e1,x)=>THREE.MathUtils.smoothstep(x,e0,e1);
-  add(foot,...sheet(48,40,(v,u)=>onShoe(-.044+.136*v,u*PI),mesh),0,0,0);
+  add(foot,...sheet(24,20,(v,u)=>onShoe(-.044+.136*v,u*PI),mesh),0,0,0);
   for(const side of [0,1]){ const m=a=>side?PI-a:a, band=(mat,z0,z1,from,to,out)=>patch(foot,mat,z0,z1,v=>m(from(v)),v=>m(to(v)),out);
     band(leather,-.0442,-.012,k(0),v=>1.2-.55*v,.0014);                                  /* heel counter */
     band(leather,-.013,.05,v=>.06+.3*ease(.25,1,v),v=>.34+.5*ease(.2,1,v),.0011);        /* side flash */
@@ -111,9 +112,9 @@ function sneaker(foot,accent,white){
   tube([-.038,-.02,0,.02,.04,.06,.078].map(z=>V(-shoeAt(z)[0]-.0037,-.033+spring(z),z)),.0008,stitch,foot,false,50);
 }
 const bone=(parent,x,y,z)=>{const b=new THREE.Bone();b.position.set(x,y,z);parent.add(b);return b;};
-const tube=(pts,r,mat,parent,taper=false,seg=20)=>{const c=new THREE.CatmullRomCurve3(pts);const g=new THREE.TubeGeometry(c,seg,r,7,false);
-  if(taper){const p=g.attributes.position;for(let i=0;i<=seg;i++){const mid=c.getPointAt(i/seg),k=Math.max(.12,1-Math.pow(i/seg,2.2));
-    for(let j=0;j<=7;j++){const at=i*8+j;const v=V(p.getX(at),p.getY(at),p.getZ(at)).sub(mid).multiplyScalar(k).add(mid);p.setXYZ(at,v.x,v.y,v.z);}}g.computeVertexNormals();}
+const tube=(pts,r,mat,parent,taper=false,seg=20)=>{const c=new THREE.CatmullRomCurve3(pts);const g=new THREE.TubeGeometry(c,Math.ceil(seg*.6),r,5,false);
+  if(taper){const p=g.attributes.position;seg=Math.ceil(seg*.6);for(let i=0;i<=seg;i++){const mid=c.getPointAt(i/seg),k=Math.max(.12,1-Math.pow(i/seg,2.2));
+    for(let j=0;j<=5;j++){const at=i*6+j;const v=V(p.getX(at),p.getY(at),p.getZ(at)).sub(mid).multiplyScalar(k).add(mid);p.setXYZ(at,v.x,v.y,v.z);}}g.computeVertexNormals();}
   return add(parent,g,mat);};
 
 /* head: radii of the skull */
@@ -122,7 +123,7 @@ const RX=.096,RY=.118,RZ=.102;
 let JAW=.2;
 const narrow=y=>{if(y>=0) return 1; const t=Math.min(1,-y/(RY*.93)); return 1-JAW*t*t*t+.035*Math.sin(PI*t);};
 const faceZ=(x,y)=>RZ*Math.sqrt(Math.max(0,1-Math.pow(x/(RX*narrow(y)),2)-Math.pow(y/(y<0?RY*.93:RY),2)));
-function skull(){const g=new THREE.SphereGeometry(1,96,72);const p=g.attributes.position;
+function skull(){const g=new THREE.SphereGeometry(1,48,36);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const u=p.getY(i), y=u*(u<0?RY*.93:RY);p.setXYZ(i,p.getX(i)*RX*narrow(y),y,p.getZ(i)*RZ);}g.computeVertexNormals();return g;}
 /** A point on the hair surface: `a` goes round the head from the front, `e` up from the middle. */
 const onHead=(a,e,lift=1.07)=>V(Math.sin(a)*Math.cos(e)*RX*lift,Math.sin(e)*RY*lift+.006,Math.cos(a)*Math.cos(e)*RZ*lift-.004);
@@ -179,7 +180,7 @@ function face(head,L){
 
 /** Hair is a close cap under many separate tapered locks, so the light catches it like strands. */
 function cap(head,mat,back){
-  const g=new THREE.SphereGeometry(1,128,96);const p=g.attributes.position;
+  const g=new THREE.SphereGeometry(1,56,40);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i); const a=Math.atan2(x,z), side=THREE.MathUtils.smoothstep(Math.abs(a),.62,1.5);
     const line=THREE.MathUtils.lerp(.5-.05*Math.sin(a*3.1+.6)-.1*a*a,back,side);
     if(y<line){const r=Math.sqrt(x*x+z*z)||1, k=Math.sqrt(1-line*line)/r; x*=k; z*=k; y=line;}
@@ -190,7 +191,7 @@ function cap(head,mat,back){
 function boyHair(head){
   const mats=[0x1c141c,0x2a1d24,0x140e16,0x35262e].map(c=>std(c,.5,{sheen:.4,sheenColor:new THREE.Color(0x8d748a),sheenRoughness:.4}));
   const line=a=>{const s=Math.abs(a); return s<1.35?THREE.MathUtils.lerp(.55,.16,THREE.MathUtils.smoothstep(s,.55,1.3)):THREE.MathUtils.lerp(.16,-.34,THREE.MathUtils.smoothstep(s,1.75,2.5));};
-  const g=new THREE.SphereGeometry(1,128,96);const q=g.attributes.position;
+  const g=new THREE.SphereGeometry(1,56,40);const q=g.attributes.position;
   for(let i=0;i<q.count;i++){let x=q.getX(i),y=q.getY(i),z=q.getZ(i); const l=line(Math.atan2(x,z));
     if(y<l){const r=Math.sqrt(x*x+z*z)||1, k=Math.sqrt(1-l*l)/r; x*=k; z*=k; y=l;}
     q.setXYZ(i,x*RX*1.05,y*RY*1.05+.003,z*RZ*1.05-.002);}
@@ -213,7 +214,7 @@ function girlHair(head){
   }
   for(const s of [-1,1]){
     const bun=joint(head,s*.077,.127,-.018); ball(bun,.04,mats[0],0,0,0);
-    for(let i=0;i<70;i++){const u=rnd()*PI*2,w=Math.acos(2*rnd()-1);const m=add(bun,new THREE.TorusGeometry(.011+rnd()*.005,.0038,8,18,PI*1.6),mats[i%4],Math.sin(w)*Math.cos(u)*.042,Math.cos(w)*.042,Math.sin(w)*Math.sin(u)*.042);m.lookAt(bun.getWorldPosition(V(0,0,0)).add(m.position.clone().multiplyScalar(3)));m.rotateZ(rnd()*6);}
+    for(let i=0;i<70;i++){const u=rnd()*PI*2,w=Math.acos(2*rnd()-1);const m=add(bun,new THREE.TorusGeometry(.011+rnd()*.005,.0038,4,9,PI*1.6),mats[i%4],Math.sin(w)*Math.cos(u)*.042,Math.cos(w)*.042,Math.sin(w)*Math.sin(u)*.042);m.lookAt(bun.getWorldPosition(V(0,0,0)).add(m.position.clone().multiplyScalar(3)));m.rotateZ(rnd()*6);}
     add(bun,new THREE.TorusGeometry(.031,.006,10,32),std(0xff5fa8,.5),-s*.022,-.026,.004).rotation.set(PI/2,s*.7,0);
     tube([onHead(s*.75,.72,1.09),onHead(s*1.08,.3,1.12),onHead(s*1.08,-.02,1.17),V(s*.1,-.026,.042),V(s*.099,-.04,.047)],.0042,mats[1],head,true,28);
   }
@@ -225,6 +226,26 @@ const PEOPLE={
   f1:{bag:0xff6fb4,skin:0xeaae86,top:0x26222f,pant:"#4f7bc0",pantHi:"#a9c6ee",pantLo:"#2c4a80",shoe:0xff6fb4,hair:girlHair,girl:true},
   /* a child with no character chosen */
   none:{bag:0x2f9e44,skin:0xe8b18a,top:0xf06400,pant:"#2f4a7d",pantHi:"#6f8fc4",pantLo:"#1a2b4d",shoe:0x3b82f6,hair:boyHair,girl:false}};
+
+const looks=m=>[m.type,m.color?.getHex(),m.roughness,m.metalness,m.map?.uuid,m.emissive?.getHex(),m.side,m.transparent,m.opacity,m.depthWrite].join();
+/** Joins the still pieces that move together. `keep` are meshes that move or change by themselves. */
+function merge(root,keep){
+  const parents=[]; root.traverse(o=>{if(o.children.length>1) parents.push(o);});
+  for(const parent of parents){
+    const same=new Map();
+    for(const m of parent.children) if(m.isMesh&&!m.isSkinnedMesh&&!m.children.length&&!keep.includes(m)){const key=looks(m.material); (same.get(key)??same.set(key,[]).get(key)).push(m);}
+    for(const list of same.values()){ if(list.length<2) continue;
+      const parts=list.map(m=>{m.updateMatrix(); const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone(); g.applyMatrix4(m.matrix);
+        for(const name of Object.keys(g.attributes)) if(!["position","normal","uv"].includes(name)) g.deleteAttribute(name);
+        if(!g.attributes.uv) g.setAttribute("uv",new THREE.Float32BufferAttribute(g.attributes.position.count*2,2));
+        g.clearGroups(); return g;});
+      const joined=mergeGeometries(parts); if(!joined) continue;
+      parent.add(new THREE.Mesh(joined,list[0].material));
+      for(const m of list){parent.remove(m); m.geometry.dispose();}
+      for(const g of parts) g.dispose();
+    }
+  }
+}
 
 function build(P){
   JAW=P.girl?.2:.11;
@@ -283,7 +304,7 @@ function build(P){
   const head=joint(neck,0,.175,.006); head.scale.set(1.53/1.12,1.53/.96,1.53/1.16); head.position.y=.19; add(head,skull(),L.skin);
   head.name="head"; const lids=face(head,L); P.hair(head);
   const blob=add(root,new THREE.PlaneGeometry(.5,.3),new THREE.MeshBasicMaterial({map:tex(128,128,(g)=>{const r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,"rgba(23,20,38,.5)");r.addColorStop(1,"rgba(23,20,38,0)");g.fillStyle=r;g.fillRect(0,0,128,128);}),transparent:true,depthWrite:false}),0,.002,0); blob.rotation.x=-PI/2; blob.castShadow=false;
-  root.visible=false;
+  root.visible=false; merge(root,[...lids,blob]);
   return {root,hips,spine,neck,head,legs,arms,lids};
 }
 
@@ -303,16 +324,14 @@ const TOP=1.6, PICK_UP=4.2, BRAKE=2.6;
  */
 export function createStage(host) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.toneMapping=THREE.NeutralToneMapping; host.appendChild(renderer.domElement);
   const scene=new THREE.Scene(), pmrem=new THREE.PMREMGenerator(renderer), room=new RoomEnvironment();
   const env=pmrem.fromScene(room,.04); scene.environment=env.texture; scene.environmentIntensity=.55; pmrem.dispose(); room.dispose();
   const camera=new THREE.PerspectiveCamera(16,1,.1,60);
   scene.add(new THREE.HemisphereLight(0xdcefff,0xffd9b8,1.05));
-  const sun=new THREE.DirectionalLight(0xfff0dc,2.1); sun.position.set(-.5,5,1.6); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
-  Object.assign(sun.shadow.camera,{left:-3,right:3,top:2.5,bottom:-1,near:.5,far:10}); sun.shadow.radius=5; sun.shadow.bias=-.0004; sun.shadow.normalBias=.012; scene.add(sun);
+  const sun=new THREE.DirectionalLight(0xfff0dc,2.1); sun.position.set(-.5,5,1.6); scene.add(sun);
   const backLight=new THREE.DirectionalLight(0xbcd8ff,1.3); backLight.position.set(2.5,1.8,-2.5); scene.add(backLight);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,6),new THREE.ShadowMaterial({opacity:.09})); floor.rotation.x=-PI/2; floor.receiveShadow=true; scene.add(floor);
 
   const still=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const kids=new Map(), puffs=[];
@@ -466,6 +485,8 @@ export function createStage(host) {
 
   /* draws only while someone is on screen, so an empty step costs the tablet nothing */
   function loop(now){
+    const busy=puffs.length||leaving||[...kids.values()].some(c=>c.m||c.wave>0||c.run>.02);
+    if(!busy&&now-last<31) return;
     const dt=Math.max(0,Math.min(.05,(now-last)/1000)); last=now; draw(dt);
     if(!puffs.length&&![...kids.values()].some(c=>c.root.visible)) rest();
   }
