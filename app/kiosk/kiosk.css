@@ -336,3 +336,21 @@ div.k-field .icon { color: #8a8e99; }
   .k-screen:has(.k-steps) { --sky-top: 150px; }
   .k-sky.k-moving svg { width: 200%; margin-left: -50%; }
 }
+
+/* Finding a name on a touch screen: the keyboard covers the lower half, so once typing starts the picture and the
+   introduction make way and each name becomes a slim row right under the box. */
+@media (pointer: coarse) {
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-panel :is(.k-eyebrow, .k-lead, .k-scene) { display: none; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-panel { padding-top: 12px; padding-bottom: 0; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-panel h1 { margin-top: 0; font-size: 24px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-body { justify-content: flex-start; padding-top: 10px; gap: 8px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-field { min-height: 56px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-cards { margin-top: 0; padding: 4px 0; gap: 8px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-cards li { flex: 1 1 280px; max-width: 420px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "art name mark" "art tag mark"; align-items: center; justify-items: start; gap: 2px 12px; padding: 8px 12px 8px 8px; border-radius: 18px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-pick-art { grid-area: art; width: 60px; height: 60px; padding: 0; background: none; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-medal { width: 56px; height: 56px; font-size: 20px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-pick-name { grid-area: name; padding: 0; font-size: 19px; text-align: left; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-pick-tag { grid-area: tag; padding: 2px 10px; font-size: 13px; }
+  .k-screen:has(.k-field input:not(:placeholder-shown)) .k-pick-mark { grid-area: mark; position: static; }
+}
