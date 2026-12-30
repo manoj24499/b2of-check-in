@@ -12,22 +12,12 @@
 .k-sky.k-moving { top: var(--sky-top); }
 .k-moving { will-change: transform; contain: strict; } /* its own layer, so movement does not repaint the street */
 
-/* The header floats over the scene as a rounded bar: logos, the steps, then the buttons. */
+/* The header floats over the scene as a rounded bar: logos, then the buttons. */
 .k-header { flex: none; height: 72px; margin: 12px clamp(10px, 1.6vw, 20px) 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 clamp(16px, 2.4vw, 28px); border-radius: 999px; }
 .k-header > .k-paired { margin-right: 14px; }
 .k-paired { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; color: #1f7430; }
 .k-paired i { width: 10px; height: 10px; border-radius: 999px; background: #2fb457; box-shadow: 0 0 0 4px #d5f3d9; }
 
-.k-steps { display: flex; gap: 4px; margin: 0; padding: 5px; list-style: none; border-radius: 999px; background: #f2f3f6; }
-.k-steps li { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #5a606e; }
-.k-steps b { display: grid; place-items: center; width: 18px; font-size: 12px; }
-.k-steps li.done { background: #d5f3d9; color: #1f7430; }
-.k-steps li.now { background: var(--orange); color: var(--ink); }
-/* Less room: only the current step keeps its name. */
-@media (max-width: 1199px) {
-  .k-steps li { padding: 0 10px; }
-  .k-steps li:not(.now) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
 
 .k-eyebrow { display: flex; align-items: center; gap: 14px; font-family: var(--mono), monospace; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange-deep); }
 .k-eyebrow::before { content: ""; width: 38px; height: 1.5px; background: var(--orange); }
@@ -318,22 +308,18 @@ div.k-field .icon { color: #8a8e99; }
 /* No flash of a scrollbar while the cards rise into place. */
 .k-cards.is-row { overflow-y: hidden; }
 
-/* Narrow and upright screens: the steps take a second line inside the bar. Kept last, so it wins over the sizes above. */
+/* Narrow and upright screens: the buttons may wrap. Kept last, so it wins over the sizes above. */
 @media (max-width: 900px) {
   .k-header { flex-wrap: wrap; align-content: center; row-gap: 8px; }
-  .k-header:has(.k-steps) { height: auto; padding-block: 10px; border-radius: 30px; }
-  .k-steps { order: 3; flex: 1 0 100%; justify-content: center; }
 }
 @media (max-width: 520px) {
   .k-header { padding-left: 16px; }
   .k-header .lockup { --logo: 86px; gap: 10px; }
-  .k-steps li { height: 32px; }
 }
 
-/* Where the clouds start under the taller headers, and larger clouds on narrow screens. */
+/* Where the clouds start under the header, and larger clouds on narrow screens. */
 @media (orientation: portrait) and (min-width: 600px) and (min-height: 900px) { .k-screen { --sky-top: 112px; } }
 @media (max-width: 900px) {
-  .k-screen:has(.k-steps) { --sky-top: 150px; }
   .k-sky.k-moving svg { width: 200%; margin-left: -50%; }
 }
 

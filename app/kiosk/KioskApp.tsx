@@ -234,7 +234,6 @@ export default function KioskApp({ appName, pairing }: { appName: string; pairin
       appName={appName}
       key="steps"
       scene
-      step={at}
       aside={
         <div className="k-nav">
           <button className="k-btn is-small" onClick={goBack} disabled={busy}>
