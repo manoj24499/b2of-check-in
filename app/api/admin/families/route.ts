@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { currentAdmin } from "@/lib/auth";
 import { AVATAR_CODES } from "@/lib/avatars";
-import { IMPORT_ROW_LIMIT, addContact, importFamilies, MAX_CONTACTS, removeChild, removeContact, setAvatar } from "@/lib/families";
+import { IMPORT_ROW_LIMIT, addContact, editContact, importFamilies, MAX_CONTACTS, removeChild, removeContact, setAvatar } from "@/lib/families";
 import { body, fail, ok } from "@/lib/http";
 import { parseTable } from "@/lib/text";
 
@@ -30,6 +30,16 @@ export async function POST(req: Request) {
   const rows = "csv" in input ? parseTable(input.csv) : [input.row];
   if (rows.length > IMPORT_ROW_LIMIT) return fail(`Import at most ${IMPORT_ROW_LIMIT} rows at a time.`, 400);
   return ok(await importFamilies(rows, "row" in input ? input.avatar : undefined));
+}
+
+const editSchema = z.object({ parentId: z.string().min(1).max(40), name: z.string().max(100), mobile: z.string().max(30) });
+
+export async function PATCH(req: Request) {
+  if (!(await currentAdmin())) return fail("Please sign in again.", 401);
+  const input = await body(req, editSchema);
+  if (!input) return fail("Invalid request.", 400);
+  const problem = await editContact(input.parentId, input.name, input.mobile);
+  return problem ? fail(problem, 400) : ok();
 }
 
 const removeSchema = z.union([

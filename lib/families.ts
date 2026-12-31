@@ -94,6 +94,31 @@ export async function addContact(childId: string, name: string, mobile: string):
   });
 }
 
+/**
+ * Corrects an adult's name or number. An adult is saved once, so the change shows on every child they collect.
+ * Returns why it couldn't be done, or null.
+ */
+export async function editContact(parentId: string, name: string, mobile: string): Promise<string | null> {
+  const contact = { name: cleanName(name), mobile: mobileDigits(mobile) };
+  if (!contact.name || !isValidMobile(contact.mobile)) return "Enter a name and a valid mobile number.";
+
+  return db.$transaction(async (tx) => {
+    const current = await tx.parent.findFirst({ where: { id: parentId, active: true }, select: { mobile: true } });
+    if (!current) return "That contact has been removed. Refresh the page.";
+
+    const holder = await tx.parent.findUnique({ where: { mobile: contact.mobile } });
+    if (holder && holder.id !== parentId) {
+      if (holder.active) return `That mobile number is already saved for ${holder.name}.`;
+      // A removed contact still holds the number; their record is kept and the number is freed.
+      await tx.parent.update({ where: { id: holder.id }, data: { mobile: `removed:${holder.id}` } });
+    }
+    await tx.parent.update({ where: { id: parentId }, data: contact });
+    // A code sent to the old number must not work any more.
+    if (current.mobile !== contact.mobile) await tx.otp.updateMany({ where: { parentId, usedAt: null }, data: { usedAt: new Date() } });
+    return null;
+  });
+}
+
 /** Stops one adult collecting one child. A child always keeps at least one contact. */
 export async function removeContact(parentId: string, childId: string): Promise<string | null> {
   return db.$transaction(async (tx) => {

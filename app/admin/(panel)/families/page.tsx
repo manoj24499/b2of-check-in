@@ -1,5 +1,6 @@
 import AddContact from "@/components/AddContact";
 import ChildAvatar from "@/components/ChildAvatar";
+import ContactRow from "@/components/ContactRow";
 import FamilyForms from "@/components/FamilyForms";
 import PageTitle from "@/components/PageTitle";
 import RemoveButton from "@/components/RemoveButton";
@@ -33,19 +34,7 @@ export default async function FamiliesPage() {
                 <RemoveButton icon label={`Remove ${child.name}`} url="/api/admin/families" body={{ kind: "child", id: child.id }} confirm={`Remove ${child.name}? Past attendance is kept.`} />
               </div>
               {child.parents.map(({ parent }) => (
-                <div key={parent.id} className="a-contact">
-                  <span>
-                    <b>{parent.name}</b>
-                    <small>{parent.mobile}</small>
-                  </span>
-                  <RemoveButton
-                    icon
-                    label={`Remove ${parent.name} as a contact for ${child.name}`}
-                    url="/api/admin/families"
-                    body={{ kind: "contact", parentId: parent.id, childId: child.id }}
-                    confirm={`Remove ${parent.name} as a contact for ${child.name}?`}
-                  />
-                </div>
+                <ContactRow key={parent.id} parent={{ id: parent.id, name: parent.name, mobile: parent.mobile }} childId={child.id} childName={child.name} />
               ))}
               <AddContact childId={child.id} childName={child.name} />
             </li>
