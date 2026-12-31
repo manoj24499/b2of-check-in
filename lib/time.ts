@@ -14,6 +14,17 @@ export function dayValue(key: string): Date | null {
 
 export const today = () => dayValue(dayKey())!;
 
+/** An instant as the venue's clock reads it, such as "2026-12-31T10:05:00+05:30". */
+export function localIso(instant: Date): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "longOffset",
+  }).formatToParts(instant);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)!.value;
+  const offset = part("timeZoneName").replace("GMT", "") || "+00:00";
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}:${part("second")}${offset}`;
+}
+
 export function clock(instant: Date | null): string {
   return instant ? instant.toLocaleTimeString("en-IN", { timeZone: TIMEZONE, hour: "numeric", minute: "2-digit" }) : "";
 }

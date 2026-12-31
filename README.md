@@ -35,6 +35,12 @@ can then look up parents and children, so use made-up families and remove the li
 
 Colours (from the logo) are in `app/theme.css`, the logo files in `public/` and the icons in `components/Icon.tsx`.
 
+## B2OF website connection
+
+The B2OF website sends registrations to this app and reads attendance from it: see [docs/partner-api.md](docs/partner-api.md).
+It is off until `.env` has `PARTNER_API_KEY`, a random secret of at least 32 characters (restart after adding it). After
+updating the code, run `npm run db:migrate` before building.
+
 ## Not done yet
 
 - **Text messages:** not yet tried with a real Message Central account. Put these in `.env` and restart:

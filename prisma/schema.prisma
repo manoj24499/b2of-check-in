@@ -29,7 +29,8 @@ model Tablet {
 
 // An adult allowed to drop off and pick up. Codes only ever go to `mobile` as saved here.
 model Parent {
-  id        String   @id @default(cuid())
+  id         String   @id @default(cuid())
+  externalId String?  @unique // the adult's ID on the B2OF website
   name      String
   mobile    String   @unique // digits only
   active    Boolean  @default(true)
@@ -42,7 +43,8 @@ model Parent {
 }
 
 model Child {
-  id        String   @id @default(cuid())
+  id         String   @id @default(cuid())
+  externalId String?  @unique // the child's ID on the B2OF website
   name      String
   avatar    String?  // a portrait code from lib/avatars.ts
   active    Boolean  @default(true)

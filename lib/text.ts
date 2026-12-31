@@ -16,6 +16,12 @@ export function splitMobile(digits: string, defaultCountry: string): { countryCo
   return { countryCode: plain.slice(0, -10), number: plain.slice(-10) };
 }
 
+/** The form a number is saved in: numbers of the default country are kept without its code, as staff type them. */
+export function storedMobile(digits: string, defaultCountry: string): string {
+  const { countryCode, number } = splitMobile(digits, defaultCountry);
+  return countryCode === defaultCountry ? number : countryCode + number;
+}
+
 export function cleanName(raw: string): string {
   return raw.trim().replace(/\s+/g, " ").slice(0, 100);
 }
