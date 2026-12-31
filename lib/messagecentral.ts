@@ -17,12 +17,14 @@ type Json = {
 };
 
 const env = () => ({
+  // A token made in their console is used as it is, in place of logging in.
+  fixedToken: process.env.MESSAGE_CENTRAL_TOKEN?.trim(),
   customerId: process.env.MESSAGE_CENTRAL_CUSTOMER_ID,
   // The API takes the password in Base64; the console's ready-made key can be given instead.
   key: process.env.MESSAGE_CENTRAL_KEY || Buffer.from(process.env.MESSAGE_CENTRAL_PASSWORD ?? "").toString("base64"),
 });
 
-export const isConfigured = () => !!(env().customerId && env().key);
+export const isConfigured = () => !!(env().fixedToken || (env().customerId && env().key));
 
 let cached: { value: string; until: number } | null = null;
 
@@ -33,8 +35,9 @@ async function call(url: string, init: RequestInit) {
 }
 
 async function token(): Promise<string> {
+  const { fixedToken, customerId = "", key } = env();
+  if (fixedToken) return fixedToken;
   if (cached && cached.until > Date.now()) return cached.value;
-  const { customerId = "", key } = env();
   const query = new URLSearchParams({ customerId, key, scope: "NEW" });
   const { status, json } = await call(`${BASE}/auth/v1/authentication/token?${query}`, {});
   if (!json.token) throw new Error(`Message Central refused the login (HTTP ${status}). Check the customer ID and key.`);
@@ -46,7 +49,8 @@ async function token(): Promise<string> {
 async function authorised(path: string, method: "GET" | "POST") {
   const send = async () => call(`${BASE}${path}`, { method, headers: { authToken: await token() } });
   let reply = await send();
-  if (reply.status === 401) {
+  if (reply.status === 401 && env().fixedToken) console.error("Message Central refused MESSAGE_CENTRAL_TOKEN. It may have expired; put a new one in .env.");
+  else if (reply.status === 401) {
     cached = null;
     reply = await send();
   }

@@ -39,7 +39,8 @@ Colours (from the logo) are in `app/theme.css`, the logo files in `public/` and 
 
 - **Text messages:** not yet tried with a real Message Central account. Put these in `.env` and restart:
   `MESSAGE_CENTRAL_CUSTOMER_ID`, then `MESSAGE_CENTRAL_KEY` (the Base64 key from their console) or
-  `MESSAGE_CENTRAL_PASSWORD`. Ten digit numbers get `SMS_COUNTRY_CODE` (default `91`). `SMS_TEST_MODE=true` still wins:
+  `MESSAGE_CENTRAL_PASSWORD`. Or give only `MESSAGE_CENTRAL_TOKEN`, an auth token from their console, which has to be
+  replaced when it expires. Ten digit numbers get `SMS_COUNTRY_CODE` (default `91`). `SMS_TEST_MODE=true` still wins:
   nothing is sent and the code is shown on screen.
 
 `npm run typecheck` and `npm test` check the code.
