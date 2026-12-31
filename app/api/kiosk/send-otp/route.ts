@@ -40,8 +40,9 @@ export async function POST(req: Request) {
   if (!contact) return fail("That number isn't saved for these children. Please start again.", 409);
 
   // The visit is recorded under the contact who receives the code.
-  const otp = await createOtp(contactId, action, childIds);
-  const sms = await sendCode(contact.mobile, otp.code);
-  if (!sms.sent) return fail("Text messages aren't set up yet. Please ask a staff member.", 503);
+  // Sent first, so a failed text leaves an earlier code working.
+  const sms = await sendCode(contact.mobile);
+  if ("error" in sms) return fail(sms.error, 503);
+  const otp = await createOtp(contactId, action, childIds, sms.proof);
   return ok({ otpId: otp.id, testCode: sms.testCode });
 }

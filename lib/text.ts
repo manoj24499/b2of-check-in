@@ -9,6 +9,13 @@ export function isValidMobile(digits: string): boolean {
   return digits.length >= 8 && digits.length <= 15;
 }
 
+/** Splits saved digits for the SMS provider: anything over ten digits starts with its country code. */
+export function splitMobile(digits: string, defaultCountry: string): { countryCode: string; number: string } {
+  const plain = digits.replace(/^0+/, "");
+  if (plain.length <= 10) return { countryCode: defaultCountry, number: plain };
+  return { countryCode: plain.slice(0, -10), number: plain.slice(-10) };
+}
+
 export function cleanName(raw: string): string {
   return raw.trim().replace(/\s+/g, " ").slice(0, 100);
 }

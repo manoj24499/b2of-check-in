@@ -315,7 +315,14 @@ function at(k,t){ t=((t%1)+1)%1*k.length; const i=Math.floor(t), f=t-i; return k
 /** How high the hips must be for the lower foot to touch the ground. */
 const ground=t=>Math.max(...[0,.5].map(o=>{const h=at(STRIDE.hip,t+o),k=at(STRIDE.knee,t+o); return .063+.2014*Math.cos(h)+.214*Math.cos(h-k);}));
 const BASE=(()=>{const s=[...Array(80).keys()].map(i=>[ground(i/80),ground(i/80)-at(STRIDE.bob,i/80)*.415]).sort((x,y)=>y[0]-x[0]).slice(0,40); return s.reduce((n,x)=>n+x[1],0)/s.length;})();
-const TOP=1.6, PICK_UP=4.2, BRAKE=2.6;
+/* Seconds to run on and to run off: the same on every screen, so a wider one only means a faster run. */
+const RUN_IN=2, RUN_OFF=1.7;
+/** How far along a move is (0 to 1) when `u` of its time has gone. */
+const PATHS={
+  in:(u)=>{const a=.65, v=2/(1+a); return u<a?v*u:v*(u-(u-a)**2/(2*(1-a)));},
+  off:(u)=>{const b=.25, v=1/(1-b/2); return u<b?v*u*u/(2*b):v*(u-b/2);},
+  step:(u)=>u*u*(3-2*u),
+};
 
 /**
  * Draws the picked children into `host`. `select` takes everyone now picked, `runOff` sends them away and then
@@ -342,18 +349,21 @@ export function createStage(host) {
     s.position.set(x+(rnd()-.5)*.16,.02+rnd()*.03,.05+rnd()*.08); scene.add(s); puffs.push({s,age:0,vx:(i%2?1:-1)*(.12+rnd()*.2),vy:.04+rnd()*.1});}}
   /** Starts a move. `enter` comes on already at speed, `exit` leaves without slowing down. */
   function send(c,to,{enter=false,exit=false,delay=0}={}){
-    c.m={from:c.x,to,dist:Math.abs(to-c.x),gone:0,exit,delay}; c.dir=to<c.x?-1:1; c.wave=0;
-    if(enter){c.v=TOP; c.run=1; c.root.rotation.y=c.dir*1.3;} else c.v=Math.min(c.v,.2);
+    const dist=Math.abs(to-c.x), path=exit?"off":enter||c.v>.5?"in":"step";
+    const time=exit?RUN_OFF:enter?RUN_IN:Math.min(RUN_IN,.35+dist/1.1);
+    c.m={from:c.x,to,dist,gone:0,t:0,time,path,exit,delay}; c.dir=to<c.x?-1:1; c.wave=0;
+    if(enter){c.run=1; c.root.rotation.y=c.dir*1.3;}
   }
   function travel(c,dt){
     const m=c.m; if(!m){c.v=0; return;}
     if(still){c.x=m.to; m.gone=m.dist;}
     else if(m.delay>0){m.delay-=dt; return;}
     else{
-      const left=m.dist-m.gone, limit=m.exit?TOP*1.15:Math.min(TOP,Math.sqrt(2*BRAKE*Math.max(0,left))+.08);
-      c.v=Math.min(limit,c.v+PICK_UP*dt);
-      const step=Math.min(left,c.v*dt); m.gone+=step; c.x+=step*c.dir;
-      c.phase+=step/mix(.55,1.2,c.run);
+      m.t=Math.min(m.time,m.t+dt);
+      const gone=m.dist*PATHS[m.path](m.t/m.time), step=Math.max(0,gone-m.gone);
+      m.gone=gone; c.x=m.from+gone*c.dir; c.v=dt>0?step/dt:c.v;
+      /* a faster run takes longer strides as well as quicker ones */
+      c.phase+=step/(mix(.55,1.2,c.run)*Math.sqrt(Math.max(1,m.dist/m.time/1.4)));
     }
     if(m.gone>=m.dist-.002){
       c.x=m.to; c.m=null; c.v=0;
@@ -487,7 +497,7 @@ export function createStage(host) {
   function loop(now){
     const busy=puffs.length||leaving||[...kids.values()].some(c=>c.m||c.wave>0||c.run>.02);
     if(!busy&&now-last<31) return;
-    const dt=Math.max(0,Math.min(.05,(now-last)/1000)); last=now; draw(dt);
+    const dt=Math.max(0,Math.min(.12,(now-last)/1000)); last=now; draw(dt);
     if(!puffs.length&&![...kids.values()].some(c=>c.root.visible)) rest();
   }
   function rest(){running=false; renderer.setAnimationLoop(null);}
@@ -503,7 +513,7 @@ export function createStage(host) {
   }
   const watch=new ResizeObserver(fit); watch.observe(host); fit();
 
-  return {
+  const api={
     select(children){
       if(gone||leaving) return;
       const ids=children.map(c=>c.id);
@@ -515,7 +525,7 @@ export function createStage(host) {
       if(gone||leaving) return;
       if(still||!picked.length) return done();
       /* the timer covers a tablet too slow, or a hidden page, so that the parent is never left waiting */
-      leaving={done,timer:setTimeout(finish,2600)};
+      leaving={done,timer:setTimeout(finish,3200)};
       [...picked].reverse().forEach((id,i)=>{const c=kids.get(id); c.leaving=true; send(c,W/2+.6,{exit:true,delay:.3+i*.16});});
       wake();
     },
@@ -527,4 +537,5 @@ export function createStage(host) {
       for(const c of kids.values()) c.tag.remove();
     },
   };
+  return api;
 }

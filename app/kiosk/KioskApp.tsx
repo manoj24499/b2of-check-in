@@ -211,7 +211,7 @@ export default function KioskApp({ appName, pairing }: { appName: string; pairin
             <Icon name="shield" size={26} />
           </div>
           <button className="k-btn is-small" onClick={reset}>
-            Bye for now
+            See you soon
           </button>
         </div>
       </Screen>

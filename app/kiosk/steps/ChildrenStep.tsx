@@ -32,6 +32,8 @@ export default function ChildrenStep({ action, items, selected, onToggle, onCont
       <Runners ref={runners} items={items} selected={selected} />
       <button
         className="k-btn k-main"
+        // Out of sight until a child is picked; its space is kept, so nothing jumps.
+        style={{ visibility: selected.length ? "visible" : "hidden" }}
         disabled={selected.length === 0 || leaving}
         onClick={() => {
           setLeaving(true);
